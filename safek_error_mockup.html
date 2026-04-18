@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeK - Error States Mockup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #005BFF;
+            --color-warning: #FF3B30;
+            --color-monsoon: #1C1C1E;
+            --bg-color: #F2F2F7;
+            --text-primary: #000000;
+            --text-secondary: #8E8E93;
+            --card-bg: #FFFFFF;
+            --border-color: #D1D1D6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-frame {
+            width: 400px;
+            height: 800px;
+            background-color: var(--bg-color);
+            border-radius: 40px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #333;
+        }
+
+        /* View 1: Offline Error */
+        #view-offline {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .alert-header {
+            background-color: var(--color-warning);
+            padding: 80px 24px 40px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            color: #FFFFFF;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+        }
+
+        .alert-header h1 { margin: 12px 0 8px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+        .alert-header p { margin: 0; font-size: 15px; opacity: 0.9; line-height: 1.5; }
+
+        .content {
+            padding: 32px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .warning-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #FFEBEA;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--color-warning);
+            color: var(--color-warning);
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            height: 72px;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-black { background-color: var(--color-monsoon); }
+        .btn-red { background-color: var(--color-warning); }
+        .btn-outline { 
+            background-color: transparent; 
+            border: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            height: 56px;
+            box-shadow: none;
+            margin-top: 16px;
+        }
+
+        /* View 2: Empty State */
+        #view-empty {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+        }
+
+        .empty-card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 24px;
+            margin: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+        }
+
+        .icon-circle {
+            width: 100px;
+            height: 100px;
+            background-color: #F2F2F7;
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .empty-card h2 { font-size: 22px; margin: 0 0 12px 0; color: var(--text-primary); }
+        .empty-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 32px 0; }
+        
+        .btn-blue { background-color: var(--primary-color); height: 56px; }
+
+        /* Floating Toggle Button for Demo */
+        .demo-controls {
+            position: fixed;
+            bottom: 40px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+        .demo-btn {
+            background: #E5E5EA;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .demo-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Frame -->
+    <div class="phone-frame">
+        
+        <!-- View 1: Offline Error -->
+        <div id="view-offline">
+            <div class="alert-header">
+                <!-- SVG Wifi Off -->
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"></line><path d="M8.5 8.5a10 10 0 0 1 7 0"></path><path d="M2.5 12a14.5 14.5 0 0 1  4.4 -3.1"></path><path d="M16 12.5a14.5 14.5 0 0 1 5.5 2.5"></path><path d="M12 20h.01"></path></svg>
+                <h1>No Internet Connection</h1>
+                <p>Network is unstable due to weather.<br>Offline SOS mode activated.</p>
+            </div>
+            
+            <div class="content">
+                <div class="warning-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 8px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                    If in danger, dial now!
+                </div>
+                
+                <button class="btn btn-black" onclick="alert('Calling 112...')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    Call Police (112)
+                </button>
+                
+                <button class="btn btn-red" onclick="alert('Calling 119...')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    Call Ambulance (119)
+                </button>
+
+                <button class="btn btn-outline" onclick="alert('Retrying connection...')">
+                    Retry Connection
+                </button>
+            </div>
+        </div>
+
+        <!-- View 2: Empty State -->
+        <div id="view-empty">
+            <div class="empty-card">
+                <div class="icon-circle">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2"><path d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM10 8v4m-2-2h4"/></svg>
+                </div>
+                <h2>No safe places found</h2>
+                <p>We couldn't find any recommendations matching your filters. Try adjusting your tags!</p>
+                <button class="btn btn-blue" onclick="alert('Filters Cleared!')">
+                    Clear All Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Presentation Controls -->
+    <div class="demo-controls">
+        <button class="demo-btn active" id="btn-1" onclick="switchView('offline', 1)">1. Offline Error</button>
+        <button class="demo-btn" id="btn-2" onclick="switchView('empty', 2)">2. Empty State</button>
+    </div>
+
+    <script>
+        function switchView(view, btnNum) {
+            document.getElementById('view-offline').style.display = view === 'offline' ? 'flex' : 'none';
+            document.getElementById('view-empty').style.display = view === 'empty' ? 'flex' : 'none';
+            
+            document.getElementById('btn-1').className = btnNum === 1 ? 'demo-btn active' : 'demo-btn';
+            document.getElementById('btn-2').className = btnNum === 2 ? 'demo-btn active' : 'demo-btn';
+        }
+    </script>
+</body>
+</html>

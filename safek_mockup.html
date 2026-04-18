@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SAFE K — Safety Companion for Korea</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D0F14;
+    --surface: #161922;
+    --surface-light: #1E2231;
+    --surface-hover: #252A3A;
+    --accent: #00E5A0;
+    --accent-dim: rgba(0,229,160,0.12);
+    --accent-glow: rgba(0,229,160,0.25);
+    --danger: #FF4757;
+    --danger-dim: rgba(255,71,87,0.12);
+    --warning: #FFB800;
+    --warning-dim: rgba(255,184,0,0.12);
+    --text: #F0F2F5;
+    --text-sec: #8B92A5;
+    --text-muted: #5A6178;
+    --border: rgba(255,255,255,0.06);
+    --purple: #9B8CFF;
+    --purple-dim: rgba(99,88,238,0.1);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background:#000; font-family:'Outfit','Pretendard',sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  button { font-family:inherit; cursor:pointer; border:none; outline:none; }
+  ::-webkit-scrollbar { display:none; }
+
+  #app {
+    width:100%; max-width:430px; height:100vh; max-height:932px;
+    background:var(--bg); position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes fabPulse { 0%,100%{box-shadow:0 4px 20px rgba(255,71,87,0.4)} 50%{box-shadow:0 4px 30px rgba(255,71,87,0.6)} }
+  @keyframes dotPulse { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.6} 50%{transform:translate(-50%,-50%) scale(1.5);opacity:0.2} }
+  .fade-up { animation:fadeUp 0.4s ease both; }
+  .fade-in { animation:fadeIn 0.3s ease both; }
+
+  /* ── Scrollable content ── */
+  .content { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:90px; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position:absolute; bottom:0; left:0; right:0; z-index:100;
+    background:rgba(13,15,20,0.92); backdrop-filter:blur(20px);
+    border-top:1px solid var(--border);
+    display:flex; justify-content:space-around; align-items:center;
+    padding:8px 0 20px;
+  }
+  .nav-btn {
+    background:none; display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:var(--text-muted); transition:color 0.2s; padding:4px 12px;
+  }
+  .nav-btn.active { color:var(--accent); }
+  .nav-btn.active-sos { color:var(--danger); }
+  .nav-btn span { font-size:10px; font-weight:600; letter-spacing:0.03em; }
+
+  /* ── SOS FAB ── */
+  .sos-fab {
+    position:absolute; bottom:96px; right:20px; width:56px; height:56px;
+    border-radius:18px; background:linear-gradient(135deg,var(--danger) 0%,#FF6B6B 100%);
+    display:flex; align-items:center; justify-content:center; z-index:50;
+    color:white; box-shadow:0 4px 20px rgba(255,71,87,0.4);
+    animation:fabPulse 3s ease-in-out infinite;
+    font-size:14px; font-weight:800; font-family:'Space Mono',monospace; letter-spacing:1px;
+  }
+
+  /* ── Screen container ── */
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  /* ── Cards & Components ── */
+  .course-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:18px; text-align:left; width:100%; display:flex; gap:14px; align-items:flex-start;
+    transition:background 0.2s; cursor:pointer;
+  }
+  .course-card:hover { background:var(--surface-hover); }
+  .course-icon {
+    width:52px; height:52px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0;
+  }
+  .score-badge {
+    background:var(--accent-dim); border-radius:8px; padding:3px 8px;
+    font-size:13px; font-weight:700; color:var(--accent); font-family:'Space Mono',monospace;
+    flex-shrink:0; margin-left:8px;
+  }
+  .tag {
+    font-size:10px; font-weight:600; color:var(--text-sec);
+    background:var(--surface-light); border-radius:6px; padding:3px 8px;
+    letter-spacing:0.02em; display:inline-block;
+  }
+  .meta-row { display:flex; gap:12px; flex-wrap:wrap; }
+  .meta-item { font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:3px; }
+  .back-btn {
+    background:var(--surface-light); border-radius:12px; width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center; color:var(--text); margin-bottom:20px;
+  }
+  .section-title { font-size:18px; font-weight:700; color:var(--text); margin-bottom:14px; }
+  .btn-primary {
+    width:100%; padding:18px; border-radius:16px; background:var(--accent);
+    font-size:16px; font-weight:700; color:var(--bg); font-family:inherit;
+    box-shadow:0 4px 20px var(--accent-glow);
+  }
+
+  /* ── Setup choices ── */
+  .choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choice-btn {
+    background:var(--surface-light); border:1.5px solid transparent;
+    border-radius:14px; padding:18px; text-align:center; transition:all 0.2s;
+    color:var(--text);
+  }
+  .choice-btn.sel { background:var(--accent-dim); border-color:var(--accent); color:var(--accent); }
+  .choice-btn .emoji { font-size:28px; margin-bottom:6px; }
+  .choice-btn .label { font-size:13px; font-weight:600; }
+  .tag-btn {
+    background:var(--surface-light); border:1.5px solid transparent;
+    border-radius:20px; padding:10px 18px; font-size:13px; font-weight:600;
+    color:var(--text-sec); transition:all 0.2s; display:inline-block; margin:0 4px 8px 0;
+  }
+  .tag-btn.sel { background:var(--accent-dim); border-color:var(--accent); color:var(--accent); }
+  .progress-bar { display:flex; gap:6px; margin-bottom:32px; }
+  .progress-bar div { flex:1; height:4px; border-radius:2px; background:var(--surface-light); transition:background 0.3s; }
+  .progress-bar div.done { background:var(--accent); }
+
+  /* ── Map ── */
+  .filter-tab {
+    background:var(--surface-light); border-radius:20px; padding:8px 16px;
+    font-size:12px; font-weight:600; color:var(--text-sec); display:inline-flex;
+    align-items:center; gap:6px; white-space:nowrap; transition:all 0.2s;
+  }
+  .filter-tab.active { background:var(--accent); color:var(--bg); }
+  .map-area {
+    margin:0 24px; height:280px; border-radius:20px;
+    background:linear-gradient(135deg,#1a2236 0%,#0f1724 100%);
+    border:1px solid var(--border); position:relative; overflow:hidden;
+  }
+  .map-grid {
+    position:absolute; inset:0; opacity:0.1;
+    background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);
+    background-size:40px 40px;
+  }
+  .user-dot {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:16px; height:16px; border-radius:50%; background:#4A90D9;
+    border:3px solid white; box-shadow:0 0 20px rgba(74,144,217,0.5);
+  }
+  .user-ring {
+    position:absolute; top:50%; left:50%; width:40px; height:40px;
+    border-radius:50%; border:2px solid rgba(74,144,217,0.3);
+    animation:dotPulse 2s ease infinite;
+  }
+  .map-marker {
+    position:absolute; width:28px; height:28px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.3); transition:all 0.2s;
+    transform:translate(-50%,-50%); cursor:pointer;
+  }
+  .map-marker svg { width:14px; height:14px; }
+  .map-marker.selected { background:white !important; }
+
+  /* ── SOS ── */
+  .sos-num-btn {
+    flex:1; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:18px 8px; text-align:center;
+  }
+  .sos-num { font-size:24px; font-weight:800; font-family:'Space Mono',monospace; }
+  .sit-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:20px 14px; text-align:center; cursor:pointer;
+    transition:background 0.2s;
+  }
+  .sit-card:hover { background:var(--surface-hover); }
+
+  /* ── Festival ── */
+  .fest-card {
+    background:var(--surface); border-radius:20px; padding:20px;
+    border:1px solid var(--border); margin-bottom:12px;
+  }
+
+  /* ── Phrase Cards ── */
+  .phrase-card {
+    background:var(--surface); border-radius:16px; padding:20px;
+    border:1px solid var(--border);
+  }
+
+  /* ── Onboarding ── */
+  #onboarding {
+    position:absolute; inset:0; z-index:200; background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:0 40px;
+  }
+  #onboarding.hidden { display:none; }
+  .onboard-glow {
+    position:absolute; top:-30%; left:-20%; width:140%; height:80%;
+    background:radial-gradient(ellipse,var(--accent-glow) 0%,transparent 60%);
+    opacity:0.4; pointer-events:none;
+  }
+  .onboard-content { position:relative; z-index:1; }
+  .onboard-step { display:none; animation:fadeUp 0.6s ease; }
+  .onboard-step.active { display:block; }
+  .onboard-dots { display:flex; gap:8px; justify-content:center; margin-top:32px; }
+  .onboard-dot {
+    height:8px; border-radius:4px; background:var(--surface-light); transition:all 0.3s;
+  }
+  .onboard-dot.active { width:24px; background:var(--accent); }
+  .ob-btn {
+    background:var(--accent); color:var(--bg); border-radius:16px;
+    padding:16px 48px; font-size:16px; font-weight:700; font-family:inherit;
+    letter-spacing:0.02em;
+  }
+  .ob-btn:first-of-type { box-shadow:0 0 30px var(--accent-glow); }
+
+  /* ── Night ── */
+  .congestion-bar { display:flex; gap:4px; }
+  .congestion-bar > div { flex:1; text-align:center; }
+  .congestion-bar .bar { height:6px; border-radius:3px; margin-bottom:4px; opacity:0.8; }
+  .congestion-bar .lbl { font-size:9px; color:var(--text-muted); }
+
+  /* ── Bottom sheet ── */
+  .bottom-sheet {
+    margin:16px 24px 0; background:var(--surface); border-radius:18px;
+    padding:20px; border:1px solid var(--border); animation:fadeUp 0.2s ease both;
+  }
+  .unverified-badge {
+    display:inline-flex; align-items:center; gap:4px; margin-top:8px;
+    background:var(--warning-dim); padding:4px 10px; border-radius:8px;
+    font-size:11px; font-weight:600; color:var(--warning);
+  }
+</style>
+<script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=8f1de8d34bd9f4d0376a8c5f4a220513&libraries=services"></script>
+</head>
+<body>
+
+<div id="app">
+  <!-- ═══ ONBOARDING ═══ -->
+  <div id="onboarding">
+    <div class="onboard-glow"></div>
+    <div class="onboard-content">
+      <div class="onboard-step active" data-step="0">
+        <div style="font-size:72px;margin-bottom:24px">🛡️</div>
+        <h1 style="font-size:36px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-0.02em">
+          SAFE<span style="color:var(--accent)">K</span>
+        </h1>
+        <p style="font-size:15px;color:var(--text-sec);line-height:1.6;margin-bottom:48px">
+          Your safety companion<br>for traveling in Korea
+        </p>
+        <button class="ob-btn" onclick="nextOnboard()">Get Started</button>
+      </div>
+      <div class="onboard-step" data-step="1">
+        <div style="font-size:56px;margin-bottom:20px">🌤️</div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--text);margin-bottom:12px">Weather-Smart Routes</h2>
+        <p style="font-size:14px;color:var(--text-sec);line-height:1.7;margin-bottom:40px">
+          We adjust your itinerary in real-time based on weather alerts, heatwaves, and rain forecasts.
+        </p>
+        <button class="ob-btn" onclick="nextOnboard()">Next</button>
+      </div>
+      <div class="onboard-step" data-step="2">
+        <div style="font-size:56px;margin-bottom:20px">🆘</div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--text);margin-bottom:12px">SOS — Always 1 Tap Away</h2>
+        <p style="font-size:14px;color:var(--text-sec);line-height:1.7;margin-bottom:40px">
+          Emergency calls, phrase cards, taxi QR reports, and location sharing — even offline.
+        </p>
+        <button class="ob-btn" onclick="finishOnboard()">Start Exploring</button>
+      </div>
+      <div class="onboard-dots">
+        <div class="onboard-dot active" style="width:24px"></div>
+        <div class="onboard-dot" style="width:8px"></div>
+        <div class="onboard-dot" style="width:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="content" id="content">
+
+    <!-- ── HOME ── -->
+    <div class="screen active" id="screen-home">
+      <div style="padding:52px 24px 0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <p style="font-size:13px;color:var(--text-sec);font-weight:500">Welcome to Seoul</p>
+            <h1 style="font-size:28px;font-weight:800;color:var(--text);margin-top:4px;letter-spacing:-0.02em">
+              SAFE<span style="color:var(--accent)">K</span>
+            </h1>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;background:var(--surface-light);padding:8px 14px;border-radius:12px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="current-address" style="font-size:13px;color:var(--text);font-weight:500">Jongno-gu</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather Banner -->
+      <div style="margin:16px 24px;padding:20px;background:linear-gradient(135deg,#0f2027 0%,#1a2a3a 50%,#0d1b2a 100%);border-radius:20px;border:1px solid var(--border);position:relative;overflow:hidden">
+        <div style="position:absolute;top:-20px;right:-20px;width:120px;height:120px;background:radial-gradient(circle,rgba(0,229,160,0.15) 0%,transparent 70%);pointer-events:none"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative">
+          <div>
+            <span style="font-size:42px;font-weight:300;color:var(--text);font-family:'Space Mono',monospace">24°</span>
+            <p style="font-size:14px;color:var(--text-sec);margin-top:4px;font-weight:500">Partly Cloudy</p>
+            <div style="display:flex;gap:14px;margin-top:12px">
+              <span style="font-size:12px;color:var(--text-muted)">🌡 Feels 26°</span>
+              <span style="font-size:12px;color:var(--text-muted)">💧 58%</span>
+              <span style="font-size:12px;color:var(--text-muted)">💨 3.2m/s</span>
+            </div>
+          </div>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7;margin-top:4px"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        </div>
+        <div style="display:flex;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">3PM</div><div style="font-size:14px;font-weight:600;color:var(--text);font-family:'Space Mono',monospace">25°</div></div>
+          <div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">6PM</div><div style="font-size:14px;font-weight:600;color:var(--text);font-family:'Space Mono',monospace">22°</div></div>
+          <div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">9PM</div><div style="font-size:14px;font-weight:600;color:var(--text);font-family:'Space Mono',monospace">19°</div></div>
+          <div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">12AM</div><div style="font-size:14px;font-weight:600;color:var(--text);font-family:'Space Mono',monospace">17°</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="padding:0 24px 16px;display:flex;gap:10px">
+        <button onclick="showSetup()" style="flex:1;background:var(--accent-dim);border:1px solid rgba(0,229,160,0.2);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🗺️</span>
+          <div style="text-align:left"><div style="font-size:13px;font-weight:700;color:var(--accent)">Plan a Course</div><div style="font-size:11px;color:var(--text-sec)">Weather-smart routes</div></div>
+        </button>
+        <button onclick="showNight()" style="flex:1;background:var(--purple-dim);border:1px solid rgba(99,88,238,0.2);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🌙</span>
+          <div style="text-align:left"><div style="font-size:13px;font-weight:700;color:var(--purple)">Night Mode</div><div style="font-size:11px;color:var(--text-sec)">Safe evening routes</div></div>
+        </button>
+      </div>
+
+      <!-- Course List -->
+      <div style="padding:8px 24px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h2 style="font-size:18px;font-weight:700;color:var(--text)">Recommended for Today</h2>
+          <span style="font-size:12px;color:var(--accent);font-weight:600;cursor:pointer">See All</span>
+        </div>
+        <div id="course-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- ── COURSE DETAIL ── -->
+    <div class="screen" id="screen-detail">
+      <div style="padding:52px 24px 20px">
+        <button class="back-btn" onclick="backToHome()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+
+    <!-- ── COURSE SETUP ── -->
+    <div class="screen" id="screen-setup">
+      <div style="padding:52px 24px">
+        <button class="back-btn" onclick="backToHome()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="progress-bar" id="setup-progress"></div>
+        <h2 id="setup-title" style="font-size:24px;font-weight:800;color:var(--text);margin-bottom:24px;letter-spacing:-0.01em"></h2>
+        <div id="setup-content"></div>
+        <button class="btn-primary" style="margin-top:32px" onclick="nextSetupStep()" id="setup-next-btn">Next</button>
+      </div>
+    </div>
+
+    <!-- ── NIGHT ── -->
+    <div class="screen" id="screen-night">
+      <div style="padding:52px 24px 0">
+        <button class="back-btn" onclick="backToHome()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <h1 style="font-size:24px;font-weight:800;color:var(--text)">Tonight's Safe Routes</h1>
+        </div>
+        <p style="font-size:13px;color:var(--text-sec);margin-bottom:24px">Well-lit, high-traffic routes for a safe evening</p>
+      </div>
+      <!-- Subway congestion -->
+      <div style="margin:0 24px 20px;background:var(--purple-dim);border-radius:16px;padding:16px 20px;border:1px solid rgba(99,88,238,0.2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:600;color:var(--purple)">Subway Congestion Now</span>
+          <span style="font-size:11px;color:var(--text-muted)">Updated 5m ago</span>
+        </div>
+        <div class="congestion-bar">
+          <div><div class="bar" style="background:var(--accent)"></div><span class="lbl">L1</span></div>
+          <div><div class="bar" style="background:var(--accent)"></div><span class="lbl">L2</span></div>
+          <div><div class="bar" style="background:var(--warning)"></div><span class="lbl">L3</span></div>
+          <div><div class="bar" style="background:var(--warning)"></div><span class="lbl">L4</span></div>
+          <div><div class="bar" style="background:var(--danger)"></div><span class="lbl">L5</span></div>
+        </div>
+      </div>
+      <div id="night-list" style="padding:0 24px"></div>
+    </div>
+
+    <!-- ── MAP ── -->
+    <div class="screen" id="screen-map">
+      <div style="padding:52px 24px 0">
+        <h1 style="font-size:24px;font-weight:800;color:var(--text);margin-bottom:16px">Nearby Facilities</h1>
+      </div>
+      <div id="map-filters" style="display:flex;gap:8px;padding:0 24px 16px;overflow-x:auto"></div>
+      <div class="map-area">
+        <div id="real-map" style="position:absolute; inset:0; z-index:0;"></div>
+        <div style="position:absolute; inset:0; z-index:1; pointer-events:none;">
+          <div class="user-dot"></div>
+          <div class="user-ring"></div>
+          <div id="map-markers" style="pointer-events:auto;"></div>
+        </div>
+      </div>
+      <div id="map-bottom" style="padding:16px 24px 0"></div>
+    </div>
+
+    <!-- ── FESTIVAL ── -->
+    <div class="screen" id="screen-festival">
+      <div style="padding:52px 24px 0">
+        <h1 style="font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px">Festivals</h1>
+        <p style="font-size:13px;color:var(--text-sec);margin-bottom:20px">Upcoming events with weather info</p>
+      </div>
+      <div id="festival-list" style="padding:0 24px"></div>
+    </div>
+
+    <!-- ── SOS ── -->
+    <div class="screen" id="screen-sos">
+      <div id="sos-main">
+        <div style="padding:52px 24px 0">
+          <h1 style="font-size:24px;font-weight:800;color:var(--text);margin-bottom:16px">
+            Emergency <span style="color:var(--danger)">SOS</span>
+          </h1>
+          <!-- Location share -->
+          <button id="loc-share-btn" onclick="copyLocation()" style="width:100%;background:var(--danger-dim);border:1px solid rgba(255,71,87,0.3);border-radius:16px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <div style="text-align:left">
+                <div id="loc-text" style="font-size:14px;font-weight:700;color:var(--danger)">Share My Location</div>
+                <div style="font-size:11px;color:var(--text-sec)">GPS coordinates + address</div>
+              </div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
+          <!-- Emergency numbers -->
+          <div style="display:flex;gap:10px;margin-bottom:24px">
+            <button class="sos-num-btn"><div class="sos-num" style="color:#4A90D9">112</div><div style="font-size:11px;color:var(--text-sec);margin-top:4px;font-weight:500">Police</div></button>
+            <button class="sos-num-btn"><div class="sos-num" style="color:var(--danger)">119</div><div style="font-size:11px;color:var(--text-sec);margin-top:4px;font-weight:500">Fire/Amb</div></button>
+            <button class="sos-num-btn"><div class="sos-num" style="color:var(--accent)">1330</div><div style="font-size:11px;color:var(--text-sec);margin-top:4px;font-weight:500">Tourism</div></button>
+          </div>
+          <!-- Situation cards -->
+          <h3 style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:14px">What's happening?</h3>
+          <div id="sos-situations" class="choice-grid"></div>
+          <!-- Taxi QR -->
+          <button style="width:100%;margin-top:16px;background:var(--warning-dim);border:1px solid rgba(255,184,0,0.3);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:24px">🚕</span>
+            <div style="text-align:left"><div style="font-size:14px;font-weight:700;color:var(--warning)">Taxi QR Report</div><div style="font-size:11px;color:var(--text-sec)">Seoul foreign taxi complaint page</div></div>
+          </button>
+        </div>
+      </div>
+      <!-- Phrase detail -->
+      <div id="sos-phrase" style="display:none">
+        <div style="padding:52px 24px">
+          <button class="back-btn" onclick="backToSOS()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="phrase-header" style="display:flex;align-items:center;gap:12px;margin-bottom:24px"></div>
+          <p style="font-size:12px;color:var(--text-sec);margin-bottom:20px">Tap a card to enlarge. Show it to someone nearby.</p>
+          <div id="phrase-cards" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div style="margin-top:20px;padding:12px 16px;background:var(--accent-dim);border-radius:12px;display:flex;align-items:center;gap:8px">
+            <span style="color:var(--accent)">✓</span>
+            <span style="font-size:12px;color:var(--accent);font-weight:600">Available offline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOS FAB -->
+  <button class="sos-fab" id="sos-fab" onclick="goToSOS()">SOS</button>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="map" onclick="switchTab('map')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span>Nearby</span>
+    </button>
+    <button class="nav-btn" data-tab="festival" onclick="switchTab('festival')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <span>Festivals</span>
+    </button>
+    <button class="nav-btn" data-tab="sos" onclick="switchTab('sos')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>SOS</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const courses = [
+  { id:1, name:"Gyeongbokgung Heritage Walk", area:"Jongno-gu", score:92, duration:"3h", distance:"2.4km", tags:["Culture","History","Photo"], spots:["Gyeongbokgung","Bukchon Hanok","Insadong"], weather:"Great", facilities:{toilet:8,info:3,pharmacy:2}, img:"🏛️", color:"#E8D5B7" },
+  { id:2, name:"Hongdae Art & Street Food", area:"Mapo-gu", score:88, duration:"4h", distance:"3.1km", tags:["Food","Art","Shopping"], spots:["Hongdae Street","Yeonnam-dong","Mangwon Market"], weather:"Good", facilities:{toilet:12,info:1,pharmacy:4}, img:"🎨", color:"#FFD6E0" },
+  { id:3, name:"Namsan Tower Sunset Trail", area:"Jung-gu", score:85, duration:"2.5h", distance:"4.2km", tags:["Nature","Romantic","View"], spots:["Myeongdong","Namsan Cable Car","N Seoul Tower"], weather:"Good", facilities:{toilet:6,info:2,pharmacy:3}, img:"🗼", color:"#D5E8D4" },
+  { id:4, name:"Itaewon Global Food Tour", area:"Yongsan-gu", score:82, duration:"3h", distance:"2.8km", tags:["Food","Nightlife","Diverse"], spots:["Itaewon Main St","Hannam-dong","Gyeongridan"], weather:"Good", facilities:{toilet:5,info:1,pharmacy:3}, img:"🍜", color:"#E0D4F5" },
+];
+
+const nightCourses = [
+  { id:10, name:"Cheonggyecheon Night Stroll", area:"Jung-gu", duration:"2h", img:"🌙", safetyLevel:"High", lastSubway:"11:30 PM" },
+  { id:11, name:"Dongdaemun Night Market", area:"Dongdaemun-gu", duration:"3h", img:"✨", safetyLevel:"High", lastSubway:"11:45 PM" },
+];
+
+const festivals = [
+  { id:20, name:"Seoul Lantern Festival", date:"Mar 28 – Apr 5", location:"Cheonggyecheon Stream", weather:"Clear", img:"🏮", color:"#FFE4C4" },
+  { id:21, name:"Yeouido Cherry Blossom", date:"Apr 1 – Apr 10", location:"Yeouido Park", weather:"Partly Cloudy", img:"🌸", color:"#FFD6E8" },
+  { id:22, name:"Jongno Street Music Fest", date:"Mar 29 – Mar 30", location:"Jongno 3-ga", weather:"Clear", img:"🎵", color:"#D4E8FF" },
+];
+
+const phraseCards = [
+  { category:"Taxi Issues", icon:"🚖", color:"#FFB800", phrases:[
+    {en:"Please use the meter.",ko:"미터기를 사용해 주세요."},{en:"This is not the right destination.",ko:"목적지가 다릅니다."},{en:"Please stop here.",ko:"여기서 세워 주세요."},{en:"I need a receipt.",ko:"영수증 주세요."}
+  ]},
+  { category:"Emergency", icon:"🚨", color:"#FF3B3B", phrases:[
+    {en:"Please help me!",ko:"도와주세요!"},{en:"I need a doctor.",ko:"의사가 필요합니다."},{en:"Call an ambulance, please.",ko:"구급차를 불러 주세요."},{en:"I'm having chest pain.",ko:"가슴이 아파요."}
+  ]},
+  { category:"Lost / Directions", icon:"❓", color:"#4A90D9", phrases:[
+    {en:"I'm lost. Can you help me?",ko:"길을 잃었어요. 도와주실 수 있나요?"},{en:"Where is the nearest subway?",ko:"가장 가까운 지하철이 어디인가요?"},{en:"Can you show me on the map?",ko:"지도에서 보여주실 수 있나요?"}
+  ]},
+  { category:"Lost Property", icon:"👜", color:"#7B61FF", phrases:[
+    {en:"I lost my bag / wallet / phone.",ko:"가방/지갑/핸드폰을 잃어버렸어요."},{en:"Where is the lost and found?",ko:"분실물센터가 어디인가요?"},{en:"I left something on the subway.",ko:"지하철에 물건을 두고 내렸어요."}
+  ]},
+];
+
+const facilities = [
+  { id:"t1",type:"toilet",name:"Jongno 3-ga Public Toilet",distance:"120m",hours:"24H",verified:true,pos:{top:"25%",left:"30%"} },
+  { id:"t2",type:"toilet",name:"Insadong Public Restroom",distance:"350m",hours:"06:00–23:00",verified:true,pos:{top:"35%",left:"65%"} },
+  { id:"i1",type:"info",name:"Myeongdong Tourist Info",distance:"580m",hours:"09:00–20:00",verified:true,pos:{top:"60%",left:"25%"} },
+  { id:"p1",type:"pharmacy",name:"Olive Young Pharmacy",distance:"200m",hours:"09:00–22:00",verified:true,pos:{top:"20%",left:"75%"} },
+  { id:"c1",type:"cafe",name:"Starbucks Jongno Tower",distance:"90m",hours:"24H",verified:true,pos:{top:"70%",left:"55%"} },
+  { id:"t3",type:"toilet",name:"Gwanghwamun Station Toilet",distance:"680m",hours:"05:30–00:30",verified:false,pos:{top:"45%",left:"42%"} },
+];
+
+const markerColors = { toilet:"var(--accent)", info:"#4A90D9", pharmacy:"var(--warning)", cafe:"#A0522D" };
+const markerIcons = {
+  toilet:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M8 8h8l-1 8H9L8 8z"/><path d="M10 16v4"/><path d="M14 16v4"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  pharmacy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  cafe:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>',
+};
+
+let savedFestivals = new Set([21]);
+let currentTab = 'home';
+let currentMapFilter = 'all';
+let selectedMapMarker = null;
+let setupStep = 0;
+let setupSelections = { duration:'3h', companion:'solo', tags:[], transport:'walk' };
+
+// ═══════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════
+let obStep = 0;
+function nextOnboard() {
+  obStep++;
+  document.querySelectorAll('.onboard-step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.onboard-step[data-step="${obStep}"]`).classList.add('active');
+  document.querySelectorAll('.onboard-dot').forEach((d,i) => {
+    d.classList.toggle('active', i===obStep);
+    d.style.width = i===obStep ? '24px' : '8px';
+  });
+}
+function finishOnboard() {
+  document.getElementById('onboarding').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active','active-sos'); });
+
+  const screenMap = { home:'screen-home', map:'screen-map', festival:'screen-festival', sos:'screen-sos' };
+  document.getElementById(screenMap[tab]).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add(tab==='sos'?'active-sos':'active');
+  document.getElementById('sos-fab').style.display = tab==='sos' ? 'none' : 'flex';
+
+  if(tab==='sos') { backToSOS(); }
+  if(tab==='map') { renderMapFilters(); renderMapMarkers(); renderMapBottom(); }
+  if(tab==='festival') { renderFestivals(); }
+  document.getElementById('content').scrollTop = 0;
+}
+
+function goToSOS() { switchTab('sos'); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+function backToHome() { showScreen('screen-home'); }
+
+// ═══════════════════════════════════════════════
+// COURSE LIST
+// ═══════════════════════════════════════════════
+function renderCourses() {
+  const el = document.getElementById('course-list');
+  el.innerHTML = courses.map((c,i) => `
+    <button class="course-card fade-up" style="animation-delay:${i*0.08}s" onclick="showCourseDetail(${c.id})">
+      <div class="course-icon" style="background:${c.color}">${c.img}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <h3 style="font-size:15px;font-weight:700;color:var(--text);line-height:1.3">${c.name}</h3>
+          <div class="score-badge">${c.score}</div>
+        </div>
+        <p style="font-size:12px;color:var(--text-sec);margin:4px 0 8px">${c.area}</p>
+        <div class="meta-row">
+          <span class="meta-item">⏱ ${c.duration}</span>
+          <span class="meta-item">🚶 ${c.distance}</span>
+          <span class="meta-item">🛡 ${c.facilities.toilet+c.facilities.info} facilities</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// COURSE DETAIL
+// ═══════════════════════════════════════════════
+function showCourseDetail(id) {
+  const c = courses.find(x=>x.id===id);
+  if(!c) return;
+  const el = document.getElementById('detail-content');
+  el.innerHTML = `
+    <div style="width:100%;height:180px;border-radius:20px;background:${c.color};display:flex;align-items:center;justify-content:center;font-size:72px;margin-bottom:20px">${c.img}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h1 style="font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px;line-height:1.2">${c.name}</h1>
+        <p style="font-size:14px;color:var(--text-sec)">${c.area}</p>
+      </div>
+      <div style="background:var(--accent-dim);border-radius:12px;padding:8px 14px;text-align:center">
+        <div style="font-size:22px;font-weight:800;color:var(--accent);font-family:'Space Mono',monospace">${c.score}</div>
+        <div style="font-size:10px;color:var(--text-sec);font-weight:600">SCORE</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      ${[{l:'Duration',v:c.duration},{l:'Distance',v:c.distance},{l:'Weather',v:c.weather}].map(s=>`
+        <div style="flex:1;background:var(--surface-light);border-radius:14px;padding:14px 12px;text-align:center">
+          <div style="font-size:15px;font-weight:700;color:var(--text)">${s.v}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${s.l}</div>
+        </div>`).join('')}
+    </div>
+    <h3 style="font-size:16px;font-weight:700;color:var(--text);margin:24px 0 14px">Route</h3>
+    ${c.spots.map((s,i)=>`
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:32px;height:32px;border-radius:10px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--accent);font-family:'Space Mono',monospace">${i+1}</div>
+          ${i<c.spots.length-1?'<div style="width:2px;height:32px;background:var(--surface-light);margin:4px 0"></div>':''}
+        </div>
+        <div style="padding-top:6px;font-size:14px;font-weight:600;color:var(--text)">${s}</div>
+      </div>`).join('')}
+    <h3 style="font-size:16px;font-weight:700;color:var(--text);margin:24px 0 14px">Nearby Facilities</h3>
+    <div style="display:flex;gap:10px">
+      ${[{l:'Restrooms',c:c.facilities.toilet},{l:'Info Centers',c:c.facilities.info},{l:'Pharmacy',c:c.facilities.pharmacy}].map(f=>`
+        <div style="flex:1;background:var(--surface-light);border-radius:14px;padding:14px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:var(--text);font-family:'Space Mono',monospace">${f.c}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${f.l}</div>
+        </div>`).join('')}
+    </div>
+    <button class="btn-primary" style="margin-top:24px">Start This Course</button>
+  `;
+  showScreen('screen-detail');
+}
+
+// ═══════════════════════════════════════════════
+// COURSE SETUP
+// ═══════════════════════════════════════════════
+const setupSteps = [
+  { title:"How long is your trip?", type:"duration" },
+  { title:"Who are you with?", type:"companion" },
+  { title:"What interests you?", type:"tags" },
+  { title:"How do you get around?", type:"transport" },
+];
+
+function showSetup() {
+  setupStep = 0;
+  renderSetup();
+  showScreen('screen-setup');
+}
+
+function renderSetup() {
+  // Progress
+  document.getElementById('setup-progress').innerHTML = setupSteps.map((_,i) =>
+    `<div class="${i<=setupStep?'done':''}"></div>`
+  ).join('');
+
+  document.getElementById('setup-title').textContent = setupSteps[setupStep].title;
+  document.getElementById('setup-next-btn').textContent = setupStep < setupSteps.length-1 ? 'Next' : 'Get My Course';
+
+  const ct = document.getElementById('setup-content');
+  const t = setupSteps[setupStep].type;
+
+  if(t==='duration') {
+    ct.innerHTML = '<div class="choice-grid">'+['2h','3h','4h','Full Day'].map(d=>
+      `<button class="choice-btn ${setupSelections.duration===d?'sel':''}" onclick="setupSelections.duration='${d}';renderSetup()">
+        <div style="font-size:16px;font-weight:700">${d}</div>
+      </button>`).join('')+'</div>';
+  } else if(t==='companion') {
+    ct.innerHTML = '<div class="choice-grid">'+[{k:'solo',e:'🧍',l:'Solo'},{k:'couple',e:'👫',l:'Couple'},{k:'friends',e:'👯',l:'Friends'},{k:'family',e:'👨‍👩‍👧',l:'Family'}].map(c=>
+      `<button class="choice-btn ${setupSelections.companion===c.k?'sel':''}" onclick="setupSelections.companion='${c.k}';renderSetup()">
+        <div class="emoji">${c.e}</div><div class="label">${c.l}</div>
+      </button>`).join('')+'</div>';
+  } else if(t==='tags') {
+    ct.innerHTML = '<div>'+["Culture","Food","Nature","Shopping","Photo","Art","Nightlife","History","Romantic","K-pop"].map(tag=>
+      `<button class="tag-btn ${setupSelections.tags.includes(tag)?'sel':''}" onclick="toggleSetupTag('${tag}')">${tag}</button>`
+    ).join('')+'</div>';
+  } else if(t==='transport') {
+    ct.innerHTML = '<div style="display:flex;gap:10px">'+[{k:'walk',e:'🚶',l:'Walking'},{k:'transit',e:'🚇',l:'Subway'},{k:'mixed',e:'🔄',l:'Mixed'}].map(tr=>
+      `<button class="choice-btn ${setupSelections.transport===tr.k?'sel':''}" style="flex:1;padding:20px 12px" onclick="setupSelections.transport='${tr.k}';renderSetup()">
+        <div class="emoji">${tr.e}</div><div class="label" style="font-size:12px">${tr.l}</div>
+      </button>`).join('')+'</div>';
+  }
+}
+
+function toggleSetupTag(tag) {
+  const i = setupSelections.tags.indexOf(tag);
+  if(i>=0) setupSelections.tags.splice(i,1); else setupSelections.tags.push(tag);
+  renderSetup();
+}
+
+function nextSetupStep() {
+  if(setupStep < setupSteps.length-1) { setupStep++; renderSetup(); document.getElementById('content').scrollTop=0; }
+  else backToHome();
+}
+
+// ═══════════════════════════════════════════════
+// NIGHT
+// ═══════════════════════════════════════════════
+function showNight() {
+  renderNight();
+  showScreen('screen-night');
+}
+
+function renderNight() {
+  document.getElementById('night-list').innerHTML = nightCourses.map((c,i) => `
+    <div style="background:var(--surface);border-radius:18px;padding:20px;border:1px solid var(--border);margin-bottom:12px" class="fade-up" style="animation-delay:${i*0.1}s">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <h3 style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">${c.name}</h3>
+          <p style="font-size:12px;color:var(--text-sec)">${c.area}</p>
+        </div>
+        <span style="font-size:28px">${c.img}</span>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--accent);display:flex;align-items:center;gap:4px;background:var(--accent-dim);padding:4px 10px;border-radius:8px">🛡 Safety: ${c.safetyLevel}</span>
+        <span class="meta-item">⏱ ${c.duration}</span>
+        <span style="font-size:11px;color:var(--purple);display:flex;align-items:center;gap:4px">🚇 Last train: ${c.lastSubway}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// MAP
+// ═══════════════════════════════════════════════
+function renderMapFilters() {
+  const all = [{key:'all',label:'All'},{key:'toilet',label:'Restroom'},{key:'info',label:'Info'},{key:'pharmacy',label:'Pharmacy'},{key:'cafe',label:'24H Cafe'}];
+  document.getElementById('map-filters').innerHTML = all.map(f =>
+    `<button class="filter-tab ${currentMapFilter===f.key?'active':''}" onclick="setMapFilter('${f.key}')">${f.key!=='all'?markerIcons[f.key]||'':''} ${f.label}</button>`
+  ).join('');
+}
+
+function setMapFilter(f) {
+  currentMapFilter = f;
+  selectedMapMarker = null;
+  renderMapFilters();
+  renderMapMarkers();
+  renderMapBottom();
+}
+
+function renderMapMarkers() {
+  const filtered = currentMapFilter==='all' ? facilities : facilities.filter(m=>m.type===currentMapFilter);
+  document.getElementById('map-markers').innerHTML = filtered.map(m => {
+    const sel = selectedMapMarker && selectedMapMarker.id===m.id;
+    return `<button class="map-marker ${sel?'selected':''}" style="top:${m.pos.top};left:${m.pos.left};background:${sel?'white':markerColors[m.type]};color:${sel?markerColors[m.type]:'white'};z-index:${sel?10:1}" onclick="selectMarker('${m.id}')">
+      ${markerIcons[m.type]}
+    </button>`;
+  }).join('');
+}
+
+function selectMarker(id) {
+  selectedMapMarker = facilities.find(m=>m.id===id);
+  renderMapMarkers();
+  renderMapBottom();
+}
+
+function renderMapBottom() {
+  const el = document.getElementById('map-bottom');
+  if(selectedMapMarker) {
+    const m = selectedMapMarker;
+    el.innerHTML = `
+      <div class="bottom-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <h3 style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">${m.name}</h3>
+            <div style="display:flex;gap:12px;margin-top:8px">
+              <span class="meta-item">🚶 ${m.distance}</span>
+              <span class="meta-item">⏱ ${m.hours}</span>
+            </div>
+            ${!m.verified ? '<div class="unverified-badge">⚠️ Unverified hours</div>' : ''}
+          </div>
+          <button style="background:var(--surface-light);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:16px" onclick="selectedMapMarker=null;renderMapMarkers();renderMapBottom()">×</button>
+        </div>
+        <button style="width:100%;margin-top:16px;padding:14px;border-radius:14px;background:var(--accent-dim);border:1px solid rgba(0,229,160,0.2);font-size:14px;font-weight:700;color:var(--accent);font-family:inherit">Navigate Here</button>
+      </div>`;
+  } else {
+    const filtered = currentMapFilter==='all' ? facilities : facilities.filter(m=>m.type===currentMapFilter);
+    el.innerHTML = `
+      <p style="font-size:13px;color:var(--text-sec);margin-bottom:12px">${filtered.length} facilities found nearby</p>
+      ${filtered.slice(0,3).map(m=>`
+        <button style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer" onclick="selectMarker('${m.id}')">
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--text)">${m.name}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${m.distance} · ${m.hours}</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>`).join('')}`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// FESTIVAL
+// ═══════════════════════════════════════════════
+function renderFestivals() {
+  document.getElementById('festival-list').innerHTML = festivals.map((f,i) => {
+    const saved = savedFestivals.has(f.id);
+    return `
+    <div class="fest-card fade-up" style="animation-delay:${i*0.08}s">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:52px;height:52px;border-radius:14px;background:${f.color};display:flex;align-items:center;justify-content:center;font-size:26px">${f.img}</div>
+          <div>
+            <h3 style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px">${f.name}</h3>
+            <p style="font-size:12px;color:var(--text-sec);margin-bottom:2px">${f.location}</p>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:6px">
+              <span style="font-size:12px;color:var(--text-muted)">📅 ${f.date}</span>
+            </div>
+          </div>
+        </div>
+        <button style="background:none;padding:4px;color:${saved?'var(--accent)':'var(--text-muted)'}" onclick="toggleFest(${f.id})">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="${saved?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:12px;background:var(--surface-light);border-radius:10px;padding:8px 12px">
+        <span style="font-size:12px;color:var(--text-sec)">☀️ Expected: ${f.weather}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleFest(id) {
+  if(savedFestivals.has(id)) savedFestivals.delete(id); else savedFestivals.add(id);
+  renderFestivals();
+}
+
+// ═══════════════════════════════════════════════
+// SOS
+// ═══════════════════════════════════════════════
+function renderSOS() {
+  document.getElementById('sos-situations').innerHTML = phraseCards.map((cat,i) => `
+    <button class="sit-card fade-up" style="animation-delay:${i*0.06}s" onclick="showPhrases(${i})">
+      <div style="font-size:28px;margin-bottom:8px">${cat.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text)">${cat.category}</div>
+    </button>
+  `).join('');
+}
+
+function showPhrases(idx) {
+  const cat = phraseCards[idx];
+  document.getElementById('sos-main').style.display = 'none';
+  document.getElementById('sos-phrase').style.display = 'block';
+  document.getElementById('phrase-header').innerHTML = `
+    <div style="width:44px;height:44px;border-radius:14px;background:${cat.color}20;display:flex;align-items:center;justify-content:center;font-size:24px">${cat.icon}</div>
+    <h2 style="font-size:22px;font-weight:800;color:var(--text)">${cat.category}</h2>
+  `;
+  document.getElementById('phrase-cards').innerHTML = cat.phrases.map((p,i) => `
+    <div class="phrase-card fade-up" style="animation-delay:${i*0.06}s">
+      <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.4">${p.en}</div>
+      <div style="font-size:20px;font-weight:600;color:${cat.color};line-height:1.4">${p.ko}</div>
+    </div>
+  `).join('');
+  document.getElementById('content').scrollTop = 0;
+}
+
+function backToSOS() {
+  document.getElementById('sos-main').style.display = 'block';
+  document.getElementById('sos-phrase').style.display = 'none';
+}
+
+function copyLocation() {
+  const el = document.getElementById('loc-text');
+  el.textContent = 'Location Copied!';
+  setTimeout(() => { el.textContent = 'Share My Location'; }, 2000);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderCourses();
+renderSOS();
+renderNight();
+renderFestivals();
+renderMapFilters();
+renderMapMarkers();
+renderMapBottom();
+initNetworkAndMap();
+
+let kakaoMap = null;
+function initNetworkAndMap() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      
+      if (typeof kakao !== 'undefined' && kakao.maps) {
+        kakao.maps.load(() => {
+          kakaoMap = new kakao.maps.Map(document.getElementById('real-map'), {
+            center: new kakao.maps.LatLng(lat, lon),
+            level: 4
+          });
+          kakaoMap.setDraggable(false);
+          kakaoMap.setZoomable(false);
+          
+          const geocoder = new kakao.maps.services.Geocoder();
+          geocoder.coord2RegionCode(lon, lat, (result, status) => {
+            if (status === kakao.maps.services.Status.OK) {
+              for(let i=0; i<result.length; i++) {
+                if (result[i].region_type === 'H') {
+                  const addrEl = document.getElementById('current-address');
+                  if(addrEl) addrEl.textContent = result[i].address_name;
+                  break;
+                }
+              }
+            }
+          });
+        });
+      }
+    }, error => {
+      console.warn("Geolocation error:", error);
+      initFallbackMap();
+    });
+  } else {
+    initFallbackMap();
+  }
+}
+
+function initFallbackMap() {
+  if (typeof kakao !== 'undefined' && kakao.maps) {
+    kakao.maps.load(() => {
+      kakaoMap = new kakao.maps.Map(document.getElementById('real-map'), {
+        center: new kakao.maps.LatLng(37.566826, 126.9786567),
+        level: 4
+      });
+      kakaoMap.setDraggable(false);
+      kakaoMap.setZoomable(false);
+    });
+  }
+}
+</script>
+</body>
+</html>

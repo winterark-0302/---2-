@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Design Foundation: High Contrast & Universal Design */
+  --primary-color: #005BFF;     /* Oasis Blue */
+  --primary-hover: #004ec9;
+  --color-warning: #FF3B30;     /* Heatwave Red */
+  --color-monsoon: #1C1C1E;     /* Monsoon Navy */
+  
+  --bg-color: #F2F2F7;
+  --text-primary: #000000;
+  --text-secondary: #8E8E93;
+  --card-bg: #FFFFFF;
+  --border-color: #D1D1D6;
+  
+  --blur: blur(16px);
+  --border-radius: 12px;        /* Soft friendly radius */
+  --transition-speed: 0.2s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #000000;
+    --text-primary: #FFFFFF;
+    --text-secondary: #8E8E93;
+    --card-bg: #1C1C1E;
+    --border-color: #3A3A3C;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.app-container {
+  max-width: 480px; 
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  position: relative;
+  overflow-x: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.1);
+}
+
+/* Universal Button Styles */
+.btn {
+  background-color: var(--primary-color);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--border-radius);
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44x44 Minimum Touch Target */
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.flex-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Bottom Navigation */
+.nav-bottom {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.nav-item.active {
+  color: var(--primary-color);
+}

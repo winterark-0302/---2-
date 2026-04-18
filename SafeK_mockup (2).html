@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeK — App Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f0ec;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+  }
+  .page-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 28px;
+  }
+
+  .phone {
+    width: 340px;
+    border: 1.5px solid #d0d0cc;
+    border-radius: 44px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+  }
+  .status-bar {
+    background: #1a1a2e;
+    padding: 12px 22px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-bar span { color: #fff; font-size: 11px; font-weight: 500; }
+  .status-logo { font-size: 14px; letter-spacing: 1px; color: #1D9E75; font-weight: 700; }
+
+  .screen { display: none; flex-direction: column; min-height: 620px; background: #fff; }
+  .screen.active { display: flex; }
+
+  /* Progress */
+  .progress-bar { display: flex; gap: 4px; padding: 16px 20px 0; }
+  .prog-dot { flex: 1; height: 3px; border-radius: 2px; background: #e8e8e4; }
+  .prog-dot.done { background: #1D9E75; }
+
+  /* Onboarding header */
+  .ob-header { padding: 22px 20px 16px; }
+  .ob-step { font-size: 10px; color: #1D9E75; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .ob-title { font-size: 22px; font-weight: 600; color: #1a1a2e; line-height: 1.35; margin-bottom: 6px; }
+  .ob-sub { font-size: 13px; color: #888; line-height: 1.6; }
+
+  /* Language */
+  .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px 18px; }
+  .lang-card {
+    border: 1px solid #e8e8e4; border-radius: 14px; padding: 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 12px;
+    background: #fff; transition: all 0.15s;
+  }
+  .lang-card:hover { border-color: #1D9E75; background: #f5fcf9; }
+  .lang-card.on { border: 2px solid #1D9E75; background: #E1F5EE; }
+  .lang-flag {
+    width: 30px; height: 22px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .flag-en { background: #B5D4F4; color: #0C447C; }
+  .flag-ja { background: #F5C4B3; color: #712B13; }
+  .flag-zh { background: #F7C1C1; color: #791F1F; }
+  .flag-fr { background: #C0DD97; color: #27500A; }
+  .flag-de { background: #D3D1C7; color: #444; }
+  .flag-es { background: #FAC775; color: #633806; }
+  .lang-name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+  .lang-native { font-size: 10px; color: #888; margin-top: 1px; }
+
+  /* Inputs */
+  .input-section { padding: 0 20px 14px; }
+  .input-label { font-size: 11px; color: #888; margin-bottom: 7px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+  .input-field {
+    width: 100%; border: 1px solid #e0e0da; border-radius: 12px;
+    padding: 12px 14px; font-size: 13px; color: #1a1a2e;
+    background: #fff; margin-bottom: 12px; font-family: inherit;
+  }
+  .input-field.filled { border-color: #1D9E75; background: #f5fcf9; color: #085041; }
+
+  /* Time cards */
+  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 20px 16px; }
+  .time-card {
+    border: 1px solid #e8e8e4; border-radius: 14px; padding: 14px;
+    cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .time-card:hover { border-color: #1D9E75; }
+  .time-card.on { border: 2px solid #1D9E75; background: #E1F5EE; }
+  .time-main { font-size: 14px; font-weight: 600; color: #1a1a2e; }
+  .time-sub { font-size: 10px; color: #888; margin-top: 3px; }
+
+  /* Companion row */
+  .companion-row { display: flex; gap: 8px; padding: 0 20px 16px; }
+  .comp-btn {
+    flex: 1; border: 1px solid #e8e8e4; border-radius: 14px;
+    padding: 12px 6px; text-align: center; cursor: pointer;
+    font-size: 11px; color: #888; transition: all 0.15s; font-family: inherit;
+    background: #fff;
+  }
+  .comp-btn:hover { border-color: #1D9E75; }
+  .comp-btn.on { border: 2px solid #1D9E75; background: #E1F5EE; color: #085041; font-weight: 600; }
+  .comp-icon { width: 26px; height: 26px; border-radius: 50%; background: #f0f0ec; margin: 0 auto 5px; }
+
+  /* Tag chips */
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 18px; }
+  .tag-chip {
+    padding: 7px 15px; border-radius: 20px; border: 1px solid #e8e8e4;
+    font-size: 12px; cursor: pointer; background: #fff; color: #888;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .tag-chip:hover { border-color: #1D9E75; color: #085041; }
+  .tag-chip.on { background: #E1F5EE; border-color: #1D9E75; color: #085041; font-weight: 600; }
+
+  /* Weather result */
+  .weather-check {
+    margin: 14px 20px 10px; border: 1px solid #BA7517;
+    border-radius: 14px; padding: 16px; background: #FAEEDA;
+  }
+  .wc-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .wc-dot { width: 10px; height: 10px; border-radius: 50%; background: #BA7517; flex-shrink: 0; }
+  .wc-text { font-size: 13px; color: #633806; font-weight: 600; }
+  .wc-detail { font-size: 11px; color: #854F0B; line-height: 1.6; padding-left: 20px; }
+  .weather-ok {
+    margin: 0 20px 16px; border: 1px solid #1D9E75;
+    border-radius: 14px; padding: 16px; background: #E1F5EE;
+  }
+  .wok-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .wok-dot { width: 10px; height: 10px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; }
+  .wok-text { font-size: 13px; color: #085041; font-weight: 600; }
+  .wok-detail { font-size: 11px; color: #0F6E56; line-height: 1.6; padding-left: 20px; }
+
+  /* Buttons */
+  .cta-btn {
+    margin: 0 20px 12px; background: #1a1a2e; color: #fff;
+    border: none; border-radius: 14px; padding: 15px;
+    width: calc(100% - 40px); font-size: 14px; font-weight: 600;
+    cursor: pointer; text-align: center; font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .cta-btn:hover { opacity: 0.88; }
+  .cta-secondary {
+    margin: 0 20px 16px; background: #f5f5f0; color: #888;
+    border: 1px solid #e8e8e4; border-radius: 14px; padding: 13px;
+    width: calc(100% - 40px); font-size: 12px; cursor: pointer;
+    text-align: center; font-family: inherit; transition: all 0.15s;
+  }
+  .cta-secondary:hover { border-color: #ccc; color: #555; }
+
+  /* Home screen */
+  .home-header { background: #1a1a2e; padding: 18px 20px 22px; color: #fff; }
+  .weather-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.13); border-radius: 20px;
+    padding: 5px 12px; font-size: 11px; margin-bottom: 12px;
+  }
+  .weather-dot { width: 7px; height: 7px; border-radius: 50%; background: #EF9F27; }
+  .home-title { font-size: 22px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; }
+  .home-sub { font-size: 12px; opacity: 0.65; }
+
+  .alert-banner {
+    margin: -10px 16px 0; background: #FAEEDA;
+    border: 1px solid #BA7517; border-radius: 12px;
+    padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-icon { width: 16px; height: 16px; border-radius: 50%; background: #BA7517; flex-shrink: 0; margin-top: 1px; }
+  .alert-text { font-size: 11px; color: #633806; line-height: 1.6; }
+
+  .section-label {
+    font-size: 10px; font-weight: 700; color: #aaa;
+    padding: 16px 20px 8px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .chip-row { display: flex; gap: 7px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
+  .chip {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; border: 1px solid #e8e8e4; background: #fff;
+    color: #888; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .chip.on { background: #E1F5EE; border-color: #1D9E75; color: #085041; font-weight: 600; }
+
+  .card {
+    margin: 0 16px 12px; border: 1px solid #e8e8e4; border-radius: 16px;
+    overflow: hidden; background: #fff; cursor: pointer; transition: all 0.15s;
+  }
+  .card:hover { border-color: #ccc; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-img {
+    height: 96px; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 600;
+  }
+  .card-body { padding: 12px 14px; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+  .card-title { font-size: 14px; font-weight: 600; color: #1a1a2e; }
+  .card-badge { font-size: 10px; padding: 3px 9px; border-radius: 10px; font-weight: 600; }
+  .badge-safe { background: #E1F5EE; color: #085041; }
+  .badge-night { background: #EEEDFE; color: #3C3489; }
+  .card-meta { font-size: 11px; color: #aaa; display: flex; gap: 8px; }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 0 16px 18px; }
+  .quick-btn {
+    background: #f8f8f4; border: 1px solid #e8e8e4; border-radius: 14px;
+    padding: 12px 6px; text-align: center; cursor: pointer;
+    font-size: 10px; color: #888; transition: all 0.15s; font-family: inherit;
+  }
+  .quick-btn:hover { border-color: #ccc; background: #f0f0ec; }
+  .quick-icon { width: 32px; height: 32px; border-radius: 10px; margin: 0 auto 6px; }
+  .qi-teal { background: #E1F5EE; }
+  .qi-amber { background: #FAEEDA; }
+  .qi-purple { background: #EEEDFE; }
+  .qi-red { background: #FCEBEB; }
+
+  /* Course screen */
+  .course-header { padding: 18px 20px 14px; border-bottom: 1px solid #f0f0ec; }
+  .course-title { font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .course-meta { font-size: 12px; color: #aaa; }
+  .course-tags { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 20px; }
+  .tag { font-size: 10px; padding: 4px 10px; border-radius: 10px; font-weight: 600; }
+  .tag-teal { background: #E1F5EE; color: #085041; }
+  .tag-amber { background: #FAEEDA; color: #633806; }
+  .tag-gray { background: #f5f5f0; color: #888; border: 1px solid #e8e8e4; }
+
+  .score-bar { margin: 0 16px 16px; background: #f8f8f4; border-radius: 12px; padding: 14px; }
+  .score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .score-lbl { font-size: 11px; color: #888; }
+  .score-val { font-size: 11px; font-weight: 600; color: #085041; }
+  .score-track { height: 4px; background: #e8e8e4; border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .score-fill { height: 4px; background: #1D9E75; border-radius: 2px; }
+
+  .stop-list { padding: 4px 20px 14px; }
+  .stop-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0ec; }
+  .stop-item:last-child { border-bottom: none; }
+  .stop-num {
+    width: 24px; height: 24px; border-radius: 50%; background: #E1F5EE;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #085041; flex-shrink: 0; margin-top: 1px;
+  }
+  .stop-info { flex: 1; }
+  .stop-name { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+  .stop-detail { font-size: 11px; color: #aaa; line-height: 1.5; }
+  .stop-right { text-align: right; font-size: 10px; color: #aaa; line-height: 1.6; }
+
+  /* Map screen */
+  .map-header {
+    background: #1a1a2e; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .map-title { font-size: 15px; font-weight: 600; color: #fff; }
+  .map-badge { background: rgba(255,255,255,0.13); border-radius: 20px; padding: 4px 10px; font-size: 10px; color: #9FE1CB; font-weight: 600; }
+  .map-canvas { height: 210px; background: #E1F5EE; position: relative; overflow: hidden; }
+  .map-grid-h { position: absolute; left: 0; right: 0; border-top: 0.5px solid rgba(15,110,86,0.15); }
+  .map-grid-v { position: absolute; top: 0; bottom: 0; border-left: 0.5px solid rgba(15,110,86,0.15); }
+  .map-road-h { position: absolute; left: 0; right: 0; height: 5px; background: rgba(255,255,255,0.75); }
+  .map-road-v { position: absolute; top: 0; bottom: 0; width: 5px; background: rgba(255,255,255,0.75); }
+  .map-pin {
+    position: absolute; width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; transform: translate(-50%,-50%);
+    border: 2px solid #fff; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .pin-teal { background: #1D9E75; color: #fff; }
+  .pin-amber { background: #BA7517; color: #fff; }
+  .pin-purple { background: #534AB7; color: #fff; }
+  .pin-user { background: #1a1a2e; color: #fff; width: 22px; height: 22px; font-size: 8px; }
+  .map-label {
+    position: absolute; background: #fff; border: 0.5px solid #e0e0da;
+    border-radius: 7px; padding: 3px 7px; font-size: 9px; color: #555;
+    white-space: nowrap; transform: translate(-50%,0);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .map-filter-row {
+    display: flex; gap: 7px; padding: 10px 16px;
+    overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid #f0f0ec;
+  }
+  .map-chip {
+    flex-shrink: 0; padding: 5px 12px; border-radius: 16px;
+    font-size: 11px; border: 1px solid #e8e8e4; background: #fff;
+    color: #888; cursor: pointer; font-family: inherit;
+  }
+  .map-chip.on { background: #E1F5EE; border-color: #1D9E75; color: #085041; font-weight: 600; }
+  .nearby-list { padding: 8px 16px 0; flex: 1; }
+  .nearby-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid #f0f0ec; cursor: pointer;
+  }
+  .nearby-item:last-child { border-bottom: none; }
+  .nearby-icon { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; }
+  .ni-teal { background: #E1F5EE; }
+  .ni-amber { background: #FAEEDA; }
+  .ni-purple { background: #EEEDFE; }
+  .nearby-info { flex: 1; }
+  .nearby-name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+  .nearby-meta { font-size: 10px; color: #aaa; margin-top: 2px; }
+  .nearby-dist { font-size: 12px; color: #1D9E75; font-weight: 700; white-space: nowrap; }
+
+  /* SOS screen */
+  .sos-header { background: #A32D2D; padding: 20px; color: #fff; }
+  .sos-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .sos-sub { font-size: 11px; opacity: 0.75; line-height: 1.5; }
+  .sos-big-btn {
+    margin: 16px; background: #FCEBEB; border: 1px solid #E24B4A;
+    border-radius: 16px; padding: 18px; text-align: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sos-big-btn:hover { background: #F7C1C1; }
+  .sos-big-num { font-size: 28px; font-weight: 700; color: #A32D2D; }
+  .sos-big-label { font-size: 11px; color: #791F1F; margin-top: 4px; }
+  .sos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 14px; }
+  .sos-card {
+    border: 1px solid #e8e8e4; border-radius: 14px; padding: 14px;
+    cursor: pointer; background: #fff; transition: all 0.15s;
+  }
+  .sos-card:hover { border-color: #ccc; background: #f8f8f4; }
+  .sos-card-icon { width: 32px; height: 32px; border-radius: 10px; margin-bottom: 8px; }
+  .sos-card-title { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+  .sos-card-sub { font-size: 10px; color: #aaa; }
+  .phrase-card { margin: 0 16px 16px; border: 1px solid #e8e8e4; border-radius: 14px; padding: 14px; }
+  .phrase-label { font-size: 10px; color: #aaa; margin-bottom: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+  .phrase-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #f5f5f0;
+  }
+  .phrase-row:last-child { border-bottom: none; }
+  .phrase-en { font-size: 12px; color: #1a1a2e; font-weight: 500; }
+  .phrase-ko { font-size: 11px; color: #aaa; }
+
+  /* Nav bar */
+  .nav-bar {
+    display: flex; border-top: 1px solid #f0f0ec;
+    background: #fff; padding-bottom: 2px;
+  }
+  .nav-item {
+    flex: 1; padding: 10px 4px 10px; text-align: center; cursor: pointer;
+    border: none; background: none; font-size: 10px; color: #bbb;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-family: inherit; transition: color 0.15s;
+  }
+  .nav-item.active { color: #0F6E56; font-weight: 600; }
+  .nav-dot { width: 20px; height: 20px; border-radius: 6px; }
+  .nav-item.active .nav-dot-teal { background: #E1F5EE; }
+  .nav-item.active .nav-dot-red { background: #FCEBEB; }
+
+  /* Floating SOS */
+  .sos-float {
+    position: relative; margin: 12px 16px 0;
+    background: #FCEBEB; border: 1px solid #E24B4A;
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .sos-float-dot { width: 8px; height: 8px; border-radius: 50%; background: #E24B4A; flex-shrink: 0; }
+  .sos-float-text { font-size: 11px; color: #791F1F; font-weight: 600; }
+  .sos-float-sub { font-size: 10px; color: #A32D2D; }
+</style>
+</head>
+<body>
+
+<div class="page-title">SafeK</div>
+<div class="page-sub">Interactive App Mockup · v1.0 · 2026</div>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="status-logo">SafeK</span>
+    <span>100%</span>
+  </div>
+
+  <!-- SCREEN: Language -->
+  <div id="s-lang" class="screen active">
+    <div class="progress-bar">
+      <div class="prog-dot done"></div>
+      <div class="prog-dot"></div><div class="prog-dot"></div>
+      <div class="prog-dot"></div><div class="prog-dot"></div>
+    </div>
+    <div class="ob-header">
+      <div class="ob-step">Step 1 of 5</div>
+      <div class="ob-title">Choose your<br>language</div>
+      <div class="ob-sub">We'll guide you in your language throughout the trip.</div>
+    </div>
+    <div class="lang-grid">
+      <div class="lang-card on" onclick="selectLang(this)">
+        <div class="lang-flag flag-en">EN</div>
+        <div><div class="lang-name">English</div><div class="lang-native">English</div></div>
+      </div>
+      <div class="lang-card" onclick="selectLang(this)">
+        <div class="lang-flag flag-ja">JA</div>
+        <div><div class="lang-name">Japanese</div><div class="lang-native">日本語</div></div>
+      </div>
+      <div class="lang-card" onclick="selectLang(this)">
+        <div class="lang-flag flag-zh">ZH</div>
+        <div><div class="lang-name">Chinese</div><div class="lang-native">中文</div></div>
+      </div>
+      <div class="lang-card" onclick="selectLang(this)">
+        <div class="lang-flag flag-fr">FR</div>
+        <div><div class="lang-name">French</div><div class="lang-native">Français</div></div>
+      </div>
+      <div class="lang-card" onclick="selectLang(this)">
+        <div class="lang-flag flag-de">DE</div>
+        <div><div class="lang-name">German</div><div class="lang-native">Deutsch</div></div>
+      </div>
+      <div class="lang-card" onclick="selectLang(this)">
+        <div class="lang-flag flag-es">ES</div>
+        <div><div class="lang-name">Spanish</div><div class="lang-native">Español</div></div>
+      </div>
+    </div>
+    <button class="cta-btn" onclick="goTo('s-location')">Next →</button>
+  </div>
+
+  <!-- SCREEN: Location -->
+  <div id="s-location" class="screen">
+    <div class="progress-bar">
+      <div class="prog-dot done"></div><div class="prog-dot done"></div>
+      <div class="prog-dot"></div><div class="prog-dot"></div><div class="prog-dot"></div>
+    </div>
+    <div class="ob-header">
+      <div class="ob-step">Step 2 of 5</div>
+      <div class="ob-title">Where are you<br>staying?</div>
+      <div class="ob-sub">We'll build your route from your accommodation.</div>
+    </div>
+    <div class="input-section">
+      <div class="input-label">Accommodation / Area</div>
+      <div class="input-field filled">Hongdae, Mapo-gu, Seoul</div>
+      <div class="input-label">Travel period</div>
+      <div style="display:flex;gap:8px">
+        <div class="input-field filled" style="flex:1">Jul 15</div>
+        <div style="padding:12px 6px;font-size:12px;color:#aaa">→</div>
+        <div class="input-field filled" style="flex:1">Jul 19</div>
+      </div>
+    </div>
+    <button class="cta-btn" onclick="goTo('s-time')">Next →</button>
+    <button class="cta-secondary" onclick="goTo('s-lang')">← Back</button>
+  </div>
+
+  <!-- SCREEN: Time & Companion -->
+  <div id="s-time" class="screen">
+    <div class="progress-bar">
+      <div class="prog-dot done"></div><div class="prog-dot done"></div>
+      <div class="prog-dot done"></div><div class="prog-dot"></div><div class="prog-dot"></div>
+    </div>
+    <div class="ob-header">
+      <div class="ob-step">Step 3 of 5</div>
+      <div class="ob-title">How long &<br>who with?</div>
+    </div>
+    <div class="input-section" style="padding-bottom:8px">
+      <div class="input-label">Available time</div>
+    </div>
+    <div class="time-grid">
+      <div class="time-card" onclick="selectCard(this,'time')"><div class="time-main">3 hours</div><div class="time-sub">Quick outing</div></div>
+      <div class="time-card on" onclick="selectCard(this,'time')"><div class="time-main">Half day</div><div class="time-sub">Morning or evening</div></div>
+      <div class="time-card" onclick="selectCard(this,'time')"><div class="time-main">Full day</div><div class="time-sub">9am – 9pm</div></div>
+      <div class="time-card" onclick="selectCard(this,'time')"><div class="time-main">1N2D</div><div class="time-sub">Day trip outside Seoul</div></div>
+    </div>
+    <div class="input-section" style="padding-bottom:8px">
+      <div class="input-label">Travelling with</div>
+    </div>
+    <div class="companion-row">
+      <div class="comp-btn on" onclick="selectCard(this,'comp')"><div class="comp-icon"></div>Solo</div>
+      <div class="comp-btn" onclick="selectCard(this,'comp')"><div class="comp-icon"></div>Friends</div>
+      <div class="comp-btn" onclick="selectCard(this,'comp')"><div class="comp-icon"></div>Couple</div>
+      <div class="comp-btn" onclick="selectCard(this,'comp')"><div class="comp-icon"></div>Family</div>
+    </div>
+    <button class="cta-btn" onclick="goTo('s-tags')">Next →</button>
+    <button class="cta-secondary" onclick="goTo('s-location')">← Back</button>
+  </div>
+
+  <!-- SCREEN: Tags -->
+  <div id="s-tags" class="screen">
+    <div class="progress-bar">
+      <div class="prog-dot done"></div><div class="prog-dot done"></div>
+      <div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot"></div>
+    </div>
+    <div class="ob-header">
+      <div class="ob-step">Step 4 of 5</div>
+      <div class="ob-title">What are you<br>into?</div>
+      <div class="ob-sub">Pick as many as you like. Unsafe options for today will be filtered out.</div>
+    </div>
+    <div class="tag-grid">
+      <div class="tag-chip on" onclick="toggleChip(this)">K-beauty</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Cafe</div>
+      <div class="tag-chip on" onclick="toggleChip(this)">Night view</div>
+      <div class="tag-chip" onclick="toggleChip(this)">History</div>
+      <div class="tag-chip on" onclick="toggleChip(this)">Local food</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Museum</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Festival</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Nature</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Shopping</div>
+      <div class="tag-chip on" onclick="toggleChip(this)">Night market</div>
+      <div class="tag-chip" onclick="toggleChip(this)">Art</div>
+      <div class="tag-chip" onclick="toggleChip(this)">K-pop</div>
+    </div>
+    <div class="input-section" style="padding-bottom:8px">
+      <div class="input-label">How do you get around?</div>
+    </div>
+    <div class="companion-row">
+      <div class="comp-btn on" onclick="selectCard(this,'move')"><div class="comp-icon"></div>Transit</div>
+      <div class="comp-btn" onclick="selectCard(this,'move')"><div class="comp-icon"></div>Walk</div>
+      <div class="comp-btn" onclick="selectCard(this,'move')"><div class="comp-icon"></div>Car</div>
+    </div>
+    <button class="cta-btn" onclick="goTo('s-weather')">Check today's weather →</button>
+    <button class="cta-secondary" onclick="goTo('s-time')">← Back</button>
+  </div>
+
+  <!-- SCREEN: Weather -->
+  <div id="s-weather" class="screen">
+    <div class="progress-bar">
+      <div class="prog-dot done"></div><div class="prog-dot done"></div>
+      <div class="prog-dot done"></div><div class="prog-dot done"></div>
+      <div class="prog-dot done"></div>
+    </div>
+    <div class="ob-header">
+      <div class="ob-step">Step 5 of 5 — Weather check</div>
+      <div class="ob-title">Today in<br>Hongdae, Seoul</div>
+      <div class="ob-sub">Forecast from Korea Meteorological Administration.</div>
+    </div>
+    <div class="weather-check">
+      <div class="wc-row"><div class="wc-dot"></div><div class="wc-text">Heat wave advisory in effect</div></div>
+      <div class="wc-detail">Feels like 38°C · UV index very high<br>Outdoor stays over 30 min not recommended</div>
+    </div>
+    <div class="weather-ok">
+      <div class="wok-row"><div class="wok-dot"></div><div class="wok-text">Indoor-first course ready for you</div></div>
+      <div class="wok-detail">Museum + gallery + cafe route built<br>80% indoors · Easy transit home from Itaewon</div>
+    </div>
+    <button class="cta-btn" onclick="goTo('s-home')">See my course →</button>
+    <button class="cta-secondary" onclick="goTo('s-tags')">← Back</button>
+  </div>
+
+  <!-- SCREEN: Home -->
+  <div id="s-home" class="screen">
+    <div class="home-header">
+      <div class="weather-badge">
+        <div class="weather-dot"></div>
+        <span>Heat wave · Seoul · 35°C</span>
+      </div>
+      <div class="home-title">Today's best<br>local course</div>
+      <div class="home-sub">Rebuilt for indoor comfort</div>
+    </div>
+    <div class="sos-float" onclick="goTo('s-sos')">
+      <div class="sos-float-dot"></div>
+      <div>
+        <div class="sos-float-text">SOS & Trust Center</div>
+        <div class="sos-float-sub">1330 · 119 · 112 · Taxi QR · Phrase cards</div>
+      </div>
+    </div>
+    <div class="section-label">Filter</div>
+    <div class="chip-row">
+      <div class="chip on">Half day</div>
+      <div class="chip">Full day</div>
+      <div class="chip on">Solo</div>
+      <div class="chip">Friends</div>
+      <div class="chip on">Indoor</div>
+      <div class="chip">Night</div>
+      <div class="chip">Food</div>
+    </div>
+    <div class="section-label">Recommended courses</div>
+    <div class="card" onclick="goTo('s-course')">
+      <div class="card-img" style="background:#1a1a2e;color:#9FE1CB;">National Museum → Itaewon → Hannam</div>
+      <div class="card-body">
+        <div class="card-row">
+          <div class="card-title">Museum & Hannam vibe</div>
+          <div class="card-badge badge-safe">Safety 92</div>
+        </div>
+        <div class="card-meta">
+          <span>Half day</span><span>·</span><span>1 transfer</span><span>·</span><span>80% indoor</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#26215C;color:#AFA9EC;">Gyeongbokgung Night → Gwangjang Market</div>
+      <div class="card-body">
+        <div class="card-row">
+          <div class="card-title">Night history & market</div>
+          <div class="card-badge badge-night">Night pick</div>
+        </div>
+        <div class="card-meta">
+          <span>Evening</span><span>·</span><span>Walk-first</span><span>·</span><span>Easy transit home</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Quick find</div>
+    <div class="quick-grid">
+      <div class="quick-btn"><div class="quick-icon qi-teal"></div>Toilet</div>
+      <div class="quick-btn"><div class="quick-icon qi-amber"></div>Tourist info</div>
+      <div class="quick-btn"><div class="quick-icon qi-purple"></div>Pharmacy</div>
+      <div class="quick-btn" onclick="goTo('s-sos')"><div class="quick-icon qi-red"></div>SOS</div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-item active" onclick="goTo('s-home')"><div class="nav-dot nav-dot-teal"></div>Home</button>
+      <button class="nav-item" onclick="goTo('s-map')"><div class="nav-dot nav-dot-teal"></div>Map</button>
+      <button class="nav-item" onclick="goTo('s-course')"><div class="nav-dot nav-dot-teal"></div>Course</button>
+      <button class="nav-item" onclick="goTo('s-sos')"><div class="nav-dot nav-dot-red"></div>SOS</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: Course -->
+  <div id="s-course" class="screen">
+    <div class="course-header">
+      <div class="course-title">Museum & Hannam vibe</div>
+      <div class="course-meta">Half day · Solo · Public transit</div>
+    </div>
+    <div class="course-tags">
+      <div class="tag tag-teal">Safety 92</div>
+      <div class="tag tag-teal">80% indoor</div>
+      <div class="tag tag-amber">Heat wave ready</div>
+      <div class="tag tag-gray">1 transfer</div>
+      <div class="tag tag-gray">5 toilets</div>
+    </div>
+    <div class="score-bar">
+      <div class="score-row"><div class="score-lbl">Weather fit</div><div class="score-val">25 / 25</div></div>
+      <div class="score-track"><div class="score-fill" style="width:100%"></div></div>
+      <div class="score-row"><div class="score-lbl">Easy transit</div><div class="score-val">17 / 20</div></div>
+      <div class="score-track"><div class="score-fill" style="width:85%"></div></div>
+      <div class="score-row"><div class="score-lbl">Safety access</div><div class="score-val">18 / 20</div></div>
+      <div class="score-track"><div class="score-fill" style="width:90%"></div></div>
+      <div class="score-row"><div class="score-lbl">Crowd avoidance</div><div class="score-val">9 / 10</div></div>
+      <div class="score-track" style="margin-bottom:0"><div class="score-fill" style="width:90%"></div></div>
+    </div>
+    <div class="stop-list">
+      <div class="stop-item">
+        <div class="stop-num">1</div>
+        <div class="stop-info">
+          <div class="stop-name">National Museum of Korea</div>
+          <div class="stop-detail">09:00–18:00 · Free · English audio guide</div>
+        </div>
+        <div class="stop-right">Walk 10min<br>Toilet inside</div>
+      </div>
+      <div class="stop-item">
+        <div class="stop-num">2</div>
+        <div class="stop-info">
+          <div class="stop-name">Itaewon Tourist Info Center</div>
+          <div class="stop-detail">EN · JA · ZH · Luggage storage available</div>
+        </div>
+        <div class="stop-right">Line 4<br>1 transfer</div>
+      </div>
+      <div class="stop-item">
+        <div class="stop-num">3</div>
+        <div class="stop-info">
+          <div class="stop-name">Hannam-dong Cafe Street</div>
+          <div class="stop-detail">Dense cafes · 2 convenience stores nearby</div>
+        </div>
+        <div class="stop-right">Walk 7min<br>Easy home</div>
+      </div>
+    </div>
+    <button class="cta-btn">Start exploring this course</button>
+    <div class="nav-bar">
+      <button class="nav-item" onclick="goTo('s-home')"><div class="nav-dot nav-dot-teal"></div>Home</button>
+      <button class="nav-item" onclick="goTo('s-map')"><div class="nav-dot nav-dot-teal"></div>Map</button>
+      <button class="nav-item active" onclick="goTo('s-course')"><div class="nav-dot nav-dot-teal"></div>Course</button>
+      <button class="nav-item" onclick="goTo('s-sos')"><div class="nav-dot nav-dot-red"></div>SOS</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: Map -->
+  <div id="s-map" class="screen">
+    <div class="map-header">
+      <div class="map-title">Nearby · Hongdae</div>
+      <div class="map-badge">Heat wave · Indoor priority</div>
+    </div>
+    <div class="map-canvas">
+      <div class="map-grid-h" style="top:33%"></div>
+      <div class="map-grid-h" style="top:66%"></div>
+      <div class="map-grid-v" style="left:33%"></div>
+      <div class="map-grid-v" style="left:66%"></div>
+      <div class="map-road-h" style="top:calc(33% - 2.5px)"></div>
+      <div class="map-road-h" style="top:calc(66% - 2.5px)"></div>
+      <div class="map-road-v" style="left:calc(33% - 2.5px)"></div>
+      <div class="map-road-v" style="left:calc(66% - 2.5px)"></div>
+      <div class="map-pin pin-user" style="left:42%;top:52%">ME</div>
+      <div class="map-pin pin-teal" style="left:27%;top:38%">WC</div>
+      <div class="map-label" style="left:27%;top:22%">Public toilet · 80m</div>
+      <div class="map-pin pin-amber" style="left:63%;top:44%">i</div>
+      <div class="map-label" style="left:63%;top:28%">Tourist info · 320m</div>
+      <div class="map-pin pin-purple" style="left:71%;top:65%">Rx</div>
+      <div class="map-label" style="left:71%;top:79%">Pharmacy · 510m</div>
+      <div class="map-pin pin-teal" style="left:35%;top:71%">24h</div>
+      <div class="map-label" style="left:35%;top:82%">24h store · 150m</div>
+    </div>
+    <div class="map-filter-row">
+      <div class="map-chip on">All</div>
+      <div class="map-chip">Toilet</div>
+      <div class="map-chip">Tourist info</div>
+      <div class="map-chip">Pharmacy</div>
+      <div class="map-chip">24h</div>
+      <div class="map-chip">SOS</div>
+    </div>
+    <div class="nearby-list">
+      <div class="nearby-item">
+        <div class="nearby-icon ni-teal"></div>
+        <div class="nearby-info">
+          <div class="nearby-name">Hongdae Entrance Public Toilet</div>
+          <div class="nearby-meta">Open 24h · Accessible · Verified clean</div>
+        </div>
+        <div class="nearby-dist">80m</div>
+      </div>
+      <div class="nearby-item">
+        <div class="nearby-icon ni-amber"></div>
+        <div class="nearby-info">
+          <div class="nearby-name">Mapo Tourist Info Center</div>
+          <div class="nearby-meta">EN · JA · ZH · Luggage storage</div>
+        </div>
+        <div class="nearby-dist">320m</div>
+      </div>
+      <div class="nearby-item">
+        <div class="nearby-icon ni-purple"></div>
+        <div class="nearby-info">
+          <div class="nearby-name">Olive Young (Hongdae branch)</div>
+          <div class="nearby-meta">09:00–22:00 · English available</div>
+        </div>
+        <div class="nearby-dist">510m</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-item" onclick="goTo('s-home')"><div class="nav-dot nav-dot-teal"></div>Home</button>
+      <button class="nav-item active" onclick="goTo('s-map')"><div class="nav-dot nav-dot-teal"></div>Map</button>
+      <button class="nav-item" onclick="goTo('s-course')"><div class="nav-dot nav-dot-teal"></div>Course</button>
+      <button class="nav-item" onclick="goTo('s-sos')"><div class="nav-dot nav-dot-red"></div>SOS</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: SOS -->
+  <div id="s-sos" class="screen">
+    <div class="sos-header">
+      <div class="sos-title">SOS & Trust Center</div>
+      <div class="sos-sub">Accessible from any screen · Works offline<br>Always here when you need it</div>
+    </div>
+    <div class="sos-big-btn">
+      <div class="sos-big-num">1330</div>
+      <div class="sos-big-label">Korea Travel Helpline · EN / JA / ZH / KO</div>
+    </div>
+    <div class="sos-grid">
+      <div class="sos-card">
+        <div class="sos-card-icon" style="background:#FCEBEB"></div>
+        <div class="sos-card-title">119 Emergency</div>
+        <div class="sos-card-sub">Auto-attach location</div>
+      </div>
+      <div class="sos-card">
+        <div class="sos-card-icon" style="background:#FCEBEB"></div>
+        <div class="sos-card-title">112 Police</div>
+        <div class="sos-card-sub">Lost item · Crime</div>
+      </div>
+      <div class="sos-card">
+        <div class="sos-card-icon" style="background:#FAEEDA"></div>
+        <div class="sos-card-title">Taxi QR report</div>
+        <div class="sos-card-sub">Seoul city · Multilingual</div>
+      </div>
+      <div class="sos-card">
+        <div class="sos-card-icon" style="background:#EEEDFE"></div>
+        <div class="sos-card-title">Share location</div>
+        <div class="sos-card-sub">Send current coords</div>
+      </div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-label">Emergency phrase cards</div>
+      <div class="phrase-row"><div class="phrase-en">Please help me.</div><div class="phrase-ko">도와주세요</div></div>
+      <div class="phrase-row"><div class="phrase-en">Call an ambulance.</div><div class="phrase-ko">구급차 불러주세요</div></div>
+      <div class="phrase-row"><div class="phrase-en">I'm lost.</div><div class="phrase-ko">길을 잃었어요</div></div>
+      <div class="phrase-row"><div class="phrase-en">I need a receipt.</div><div class="phrase-ko">영수증 주세요</div></div>
+      <div class="phrase-row"><div class="phrase-en">I don't feel well.</div><div class="phrase-ko">몸이 안 좋아요</div></div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-item" onclick="goTo('s-home')"><div class="nav-dot nav-dot-teal"></div>Home</button>
+      <button class="nav-item" onclick="goTo('s-map')"><div class="nav-dot nav-dot-teal"></div>Map</button>
+      <button class="nav-item" onclick="goTo('s-course')"><div class="nav-dot nav-dot-teal"></div>Course</button>
+      <button class="nav-item active" onclick="goTo('s-sos')"><div class="nav-dot nav-dot-red"></div>SOS</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function selectLang(el) {
+  el.closest('.lang-grid').querySelectorAll('.lang-card').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+function selectCard(el, group) {
+  var parent = el.parentElement;
+  parent.querySelectorAll('[onclick*="' + group + '"]').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+function toggleChip(el) { el.classList.toggle('on'); }
+</script>
+</body>
+</html>

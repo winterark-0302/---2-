@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeK — Product Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #1D9E75;
+  --teal-light: #E1F5EE;
+  --teal-mid: #0F6E56;
+  --navy: #1a1a2e;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --red: #E24B4A;
+  --red-light: #FCEBEB;
+  --purple: #534AB7;
+  --purple-light: #EEEDFE;
+  --bg: #f4f4f0;
+  --white: #ffffff;
+  --gray-1: #888;
+  --gray-2: #aaa;
+  --gray-3: #e8e8e4;
+  --gray-4: #f8f8f4;
+  --text: #1a1a2e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--navy);
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.header-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+.header-nav {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.nav-tab:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.06); }
+.nav-tab.active { color: #fff; background: rgba(29,158,117,0.25); }
+.header-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ── HERO ── */
+.doc-hero {
+  background: var(--navy);
+  padding: 48px 48px 56px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--teal);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.hero-title span { color: var(--teal); }
+.hero-desc {
+  font-size: 15px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.7;
+  max-width: 560px;
+}
+.hero-meta {
+  display: flex;
+  gap: 20px;
+  margin-top: 28px;
+}
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+}
+.meta-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+/* ── LAYOUT ── */
+.main-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 48px 80px;
+}
+
+/* ── SECTION ── */
+.doc-section {
+  display: none;
+  padding-top: 48px;
+}
+.doc-section.active { display: block; }
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+.section-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--gray-3);
+  line-height: 1;
+  flex-shrink: 0;
+}
+.section-title-block {}
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.section-sub {
+  font-size: 14px;
+  color: var(--gray-1);
+  line-height: 1.65;
+}
+
+/* ── CARDS ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.doc-card {
+  background: var(--white);
+  border: 1px solid var(--gray-3);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.15s;
+}
+.doc-card:hover {
+  border-color: var(--teal);
+  box-shadow: 0 4px 20px rgba(29,158,117,0.08);
+}
+.card-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+.ci-teal { background: var(--teal-light); }
+.ci-amber { background: var(--amber-light); }
+.ci-red { background: var(--red-light); }
+.ci-purple { background: var(--purple-light); }
+.ci-navy { background: #e8e8f0; }
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--gray-1);
+  line-height: 1.65;
+}
+
+/* ── TABLES ── */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 28px;
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--gray-3);
+}
+.doc-table th {
+  background: var(--navy);
+  color: rgba(255,255,255,0.7);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 12px 18px;
+  text-align: left;
+  font-family: 'DM Mono', monospace;
+}
+.doc-table td {
+  padding: 14px 18px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--gray-3);
+  vertical-align: top;
+  line-height: 1.55;
+}
+.doc-table tr:last-child td { border-bottom: none; }
+.doc-table tr:hover td { background: var(--gray-4); }
+.td-label {
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+}
+.td-mono {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--teal-mid);
+}
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-teal { background: var(--teal-light); color: #085041; }
+.badge-amber { background: var(--amber-light); color: #633806; }
+.badge-red { background: var(--red-light); color: #791F1F; }
+.badge-purple { background: var(--purple-light); color: #3C3489; }
+.badge-navy { background: #e8e8f0; color: var(--navy); }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.code-lang {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.code-dots {
+  display: flex;
+  gap: 5px;
+}
+.code-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+pre {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.kw { color: #9FE1CB; }
+.str { color: #FAC775; }
+.cmt { color: rgba(255,255,255,0.3); }
+.num { color: #B5D4F4; }
+
+/* ── FLOW DIAGRAM ── */
+.flow-wrap {
+  background: var(--white);
+  border: 1px solid var(--gray-3);
+  border-radius: 16px;
+  padding: 32px 24px;
+  margin-bottom: 28px;
+}
+.flow-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-2);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  font-family: 'DM Mono', monospace;
+}
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.flow-node {
+  background: var(--teal-light);
+  border: 1.5px solid var(--teal);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal-mid);
+  text-align: center;
+  min-width: 110px;
+}
+.flow-node.node-navy {
+  background: #e8e8f0;
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.flow-node.node-amber {
+  background: var(--amber-light);
+  border-color: var(--amber);
+  color: #633806;
+}
+.flow-node.node-red {
+  background: var(--red-light);
+  border-color: var(--red);
+  color: #791F1F;
+}
+.flow-arrow {
+  color: var(--gray-2);
+  font-size: 18px;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+/* ── LOG TABLE ── */
+.log-block {
+  background: var(--navy);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.log-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+}
+.log-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--teal);
+  font-weight: 500;
+}
+.log-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(29,158,117,0.2);
+  color: #9FE1CB;
+}
+.log-row {
+  display: grid;
+  grid-template-columns: 100px 90px 1fr 80px;
+  gap: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  align-items: center;
+}
+.log-row:last-child { border-bottom: none; }
+.log-row:hover { background: rgba(255,255,255,0.03); }
+.log-ts { color: rgba(255,255,255,0.3); }
+.log-level-info { color: #9FE1CB; }
+.log-level-warn { color: #FAC775; }
+.log-level-error { color: #F5C4B3; }
+.log-msg { color: rgba(255,255,255,0.7); }
+.log-val { color: var(--teal); text-align: right; }
+
+/* ── METRIC BARS ── */
+.metric-group {
+  background: var(--white);
+  border: 1px solid var(--gray-3);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.metric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.metric-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.metric-score {
+  font-family: 'DM Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--teal);
+}
+.metric-bar-bg {
+  height: 6px;
+  background: var(--gray-3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--teal);
+  transition: width 1s ease;
+}
+.metric-detail {
+  font-size: 12px;
+  color: var(--gray-2);
+  line-height: 1.55;
+}
+
+/* ── WIREFRAME ── */
+.wf-section {
+  margin-bottom: 40px;
+}
+.wf-section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gray-2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.wf-screen-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wf-phone {
+  width: 200px;
+  border: 2px solid var(--navy);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--white);
+  flex-shrink: 0;
+}
+.wf-status {
+  background: var(--navy);
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: rgba(255,255,255,0.5);
+}
+.wf-body {
+  padding: 0;
+  min-height: 320px;
+  position: relative;
+}
+.wf-component {
+  margin: 8px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 500;
+}
+.wf-header-block {
+  background: var(--navy);
+  color: rgba(255,255,255,0.6);
+  border-radius: 0;
+  padding: 10px 12px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  margin: 0;
+}
+.wf-card-block {
+  background: var(--gray-4);
+  border: 1px solid var(--gray-3);
+  color: var(--gray-1);
+  padding: 8px 10px;
+  height: 44px;
+}
+.wf-btn-block {
+  background: var(--teal);
+  color: #fff;
+  padding: 7px 10px;
+  height: 30px;
+  font-size: 8px;
+}
+.wf-btn-block.btn-red { background: var(--red); }
+.wf-nav-block {
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--gray-3);
+  padding: 6px 0;
+  margin: 0;
+}
+.wf-nav-item {
+  flex: 1;
+  text-align: center;
+  font-size: 7px;
+  font-family: 'DM Mono', monospace;
+  color: var(--gray-2);
+  padding: 2px;
+}
+.wf-nav-item.active { color: var(--teal); font-weight: 600; }
+.wf-label {
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  color: var(--gray-2);
+  margin-bottom: 4px;
+  padding: 0 8px;
+}
+.wf-text-line {
+  height: 8px;
+  background: var(--gray-3);
+  border-radius: 4px;
+  margin: 6px 8px;
+}
+.wf-text-line.short { width: 60%; }
+.wf-text-line.med { width: 80%; }
+.wf-chip-row {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.wf-chip {
+  background: var(--teal-light);
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 7px;
+  font-family: 'DM Mono', monospace;
+  color: var(--teal-mid);
+}
+.wf-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+}
+.wf-mini-card {
+  background: var(--gray-4);
+  border: 1px solid var(--gray-3);
+  border-radius: 7px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  font-family: 'DM Mono', monospace;
+  color: var(--gray-2);
+}
+.wf-map-area {
+  background: var(--teal-light);
+  height: 90px;
+  margin: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-family: 'DM Mono', monospace;
+  color: var(--teal-mid);
+}
+.wf-caption {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--gray-1);
+  font-weight: 500;
+}
+.wf-sub-caption {
+  font-size: 11px;
+  color: var(--gray-2);
+  margin-top: 3px;
+}
+
+/* ── ANNOTATION ── */
+.annotation-wrap {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.annotation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--white);
+  border: 1px solid var(--gray-3);
+  border-radius: 12px;
+  padding: 16px;
+  flex: 1;
+}
+.ann-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ann-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+.ann-desc { font-size: 12px; color: var(--gray-1); line-height: 1.55; }
+
+/* ── DESIGN POLICY ── */
+.policy-block {
+  background: var(--white);
+  border: 1px solid var(--gray-3);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.policy-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--gray-3);
+  cursor: pointer;
+  user-select: none;
+}
+.policy-head:hover { background: var(--gray-4); }
+.policy-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.policy-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  flex: 1;
+}
+.policy-toggle {
+  font-size: 18px;
+  color: var(--gray-2);
+  transition: transform 0.2s;
+}
+.policy-body {
+  padding: 24px;
+  display: none;
+}
+.policy-body.open { display: block; }
+
+.color-swatch-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.swatch {
+  width: 80px;
+  text-align: center;
+}
+.swatch-color {
+  height: 56px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.swatch-hex {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gray-1);
+}
+.swatch-name { font-size: 11px; color: var(--gray-2); margin-top: 2px; }
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 0;
+}
+.spec-item {
+  background: var(--gray-4);
+  border-radius: 10px;
+  padding: 14px;
+}
+.spec-label {
+  font-size: 10px;
+  color: var(--gray-2);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace;
+}
+.spec-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.rule-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #444;
+  line-height: 1.6;
+}
+.rule-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* ── DIVIDER ── */
+.doc-divider {
+  border: none;
+  border-top: 1px solid var(--gray-3);
+  margin: 32px 0;
+}
+
+/* ── 2-COL ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight-box {
+  background: var(--teal-light);
+  border: 1px solid var(--teal);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+.highlight-box.amber {
+  background: var(--amber-light);
+  border-color: var(--amber);
+}
+.hb-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-mid);
+  margin-bottom: 6px;
+}
+.highlight-box.amber .hb-title { color: #633806; }
+.hb-text {
+  font-size: 13px;
+  color: var(--teal-mid);
+  line-height: 1.65;
+}
+.highlight-box.amber .hb-text { color: #633806; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .site-header { padding: 0 20px; }
+  .doc-hero { padding: 32px 20px 40px; }
+  .main-wrap { padding: 0 20px 60px; }
+  .hero-title { font-size: 28px; }
+  .two-col { grid-template-columns: 1fr; }
+  .spec-grid { grid-template-columns: 1fr; }
+  .wf-screen-row { gap: 12px; }
+  .annotation-wrap { flex-direction: column; }
+  .log-row { grid-template-columns: 80px 60px 1fr; }
+  .log-val { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-logo">SafeK</div>
+  <nav class="header-nav">
+    <button class="nav-tab active" onclick="switchTab('model')">모델 코드</button>
+    <button class="nav-tab" onclick="switchTab('log')">학습 로그</button>
+    <button class="nav-tab" onclick="switchTab('wireframe')">와이어프레임</button>
+    <button class="nav-tab" onclick="switchTab('design')">디자인 정책</button>
+  </nav>
+  <div class="header-badge">v1.0 · 2026</div>
+</header>
+
+<!-- HERO -->
+<div class="doc-hero">
+  <div class="hero-eyebrow">Product Documentation</div>
+  <div class="hero-title">SafeK <span>앱 기획 문서</span></div>
+  <div class="hero-desc">외국인 여행객을 위한 한국 안전 안내 앱 — 모델 코드, 학습 로그, 와이어프레임, 디자인 정책을 포함하는 통합 기획 산출물입니다.</div>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-dot"></div>Model Architecture</div>
+    <div class="meta-item"><div class="meta-dot"></div>Training Logs</div>
+    <div class="meta-item"><div class="meta-dot"></div>Wireframes</div>
+    <div class="meta-item"><div class="meta-dot"></div>Design Policy</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+  <!-- ====== SECTION 1: 모델 코드 ====== -->
+  <section id="sec-model" class="doc-section active">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-title-block">
+        <div class="section-label">Model Architecture</div>
+        <div class="section-title">모델 코드</div>
+        <div class="section-sub">SafeK의 핵심 추천 엔진 및 위험 감지 모델의 아키텍처 설계와 주요 로직을 정의합니다.</div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <div class="hb-title">📌 모델 개요</div>
+      <div class="hb-text">SafeK는 3개의 서브모델로 구성됩니다: ① 날씨 기반 위험도 산출 모델, ② 사용자 여행 패턴 분류 모델, ③ 안전 코스 스코어링 모델. 모든 모델은 룰 기반(Rule-based)과 ML을 혼합한 하이브리드 방식으로 운영됩니다.</div>
+    </div>
+
+    <div class="card-grid">
+      <div class="doc-card">
+        <div class="card-icon ci-teal">🌡️</div>
+        <div class="card-title">WeatherRiskModel</div>
+        <div class="card-desc">실시간 기상 데이터(기온, 습도, 대기질)를 입력받아 여행객 위험도 등급(LOW / CAUTION / HIGH)을 출력. 임계값 기반 규칙 + 가중 합산.</div>
+      </div>
+      <div class="doc-card">
+        <div class="card-icon ci-purple">🧭</div>
+        <div class="card-title">TravelerProfileClassifier</div>
+        <div class="card-desc">온보딩 데이터(언어, 동반자, 관심사, 체력)를 입력받아 여행자 유형을 분류. K-means 기반 클러스터 5개. 코스 필터링에 활용.</div>
+      </div>
+      <div class="doc-card">
+        <div class="card-icon ci-amber">📍</div>
+        <div class="card-title">CourseScoringModel</div>
+        <div class="card-desc">후보 코스에 대해 안전성, 접근성, 혼잡도, 의료접근성 4가지 축으로 0–100점 스코어 부여. 가중치는 사용자 프로필에 따라 동적 조정.</div>
+      </div>
+    </div>
+
+    <!-- Code Block 1 -->
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">Python · WeatherRiskModel</div>
+        <div class="code-dots">
+          <div class="code-dot" style="background:#FCEBEB"></div>
+          <div class="code-dot" style="background:#FAEEDA"></div>
+          <div class="code-dot" style="background:#E1F5EE"></div>
+        </div>
+      </div>
+      <pre><span class="cmt"># SafeK — WeatherRiskModel v1.2</span>
+<span class="kw">import</span> dataclasses
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+
+<span class="kw">class</span> RiskLevel(Enum):
+    LOW     = <span class="str">"low"</span>
+    CAUTION = <span class="str">"caution"</span>
+    HIGH    = <span class="str">"high"</span>
+
+@dataclasses.dataclass
+<span class="kw">class</span> WeatherInput:
+    temp_c:    <span class="kw">float</span>  <span class="cmt"># 섭씨 기온</span>
+    humidity:  <span class="kw">float</span>  <span class="cmt"># 습도 (%)</span>
+    pm25:      <span class="kw">float</span>  <span class="cmt"># 초미세먼지 (µg/m³)</span>
+    uv_index:  <span class="kw">float</span>  <span class="cmt"># UV 지수</span>
+
+<span class="kw">def</span> compute_weather_risk(w: WeatherInput) -> RiskLevel:
+    score = <span class="num">0</span>
+    <span class="cmt"># 기온 위험도</span>
+    <span class="kw">if</span>   w.temp_c >= <span class="num">35</span>: score += <span class="num">40</span>
+    <span class="kw">elif</span> w.temp_c >= <span class="num">30</span>: score += <span class="num">20</span>
+    <span class="kw">elif</span> w.temp_c <=  <span class="num">0</span>: score += <span class="num">30</span>
+    <span class="cmt"># 대기질</span>
+    <span class="kw">if</span>   w.pm25 >= <span class="num">75</span>:  score += <span class="num">30</span>
+    <span class="kw">elif</span> w.pm25 >= <span class="num">35</span>:  score += <span class="num">15</span>
+    <span class="cmt"># UV</span>
+    <span class="kw">if</span>   w.uv_index >= <span class="num">8</span>: score += <span class="num">20</span>
+    <span class="kw">elif</span> w.uv_index >= <span class="num">6</span>: score += <span class="num">10</span>
+
+    <span class="kw">if</span>   score >= <span class="num">60</span>: <span class="kw">return</span> RiskLevel.HIGH
+    <span class="kw">elif</span> score >= <span class="num">25</span>: <span class="kw">return</span> RiskLevel.CAUTION
+    <span class="kw">else</span>:            <span class="kw">return</span> RiskLevel.LOW</pre>
+    </div>
+
+    <!-- Code Block 2 -->
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">Python · CourseScoringModel</div>
+        <div class="code-dots">
+          <div class="code-dot" style="background:#FCEBEB"></div>
+          <div class="code-dot" style="background:#FAEEDA"></div>
+          <div class="code-dot" style="background:#E1F5EE"></div>
+        </div>
+      </div>
+      <pre><span class="cmt"># 코스 스코어링 — 가중치 동적 조정</span>
+WEIGHTS_DEFAULT = {
+    <span class="str">"safety_access"</span>:  <span class="num">0.35</span>,
+    <span class="str">"accessibility"</span>: <span class="num">0.25</span>,
+    <span class="str">"crowd_avoid"</span>:   <span class="num">0.20</span>,
+    <span class="str">"medical_near"</span>:  <span class="num">0.20</span>,
+}
+
+<span class="kw">def</span> score_course(course: dict, profile: dict) -> <span class="kw">float</span>:
+    w = WEIGHTS_DEFAULT.copy()
+    <span class="cmt"># 고령자·단독 여행자 → 의료 접근성 가중치 ↑</span>
+    <span class="kw">if</span> profile.get(<span class="str">"solo"</span>) <span class="kw">or</span> profile.get(<span class="str">"age_60plus"</span>):
+        w[<span class="str">"medical_near"</span>] = <span class="num">0.35</span>
+        w[<span class="str">"safety_access"</span>] = <span class="num">0.30</span>
+        w[<span class="str">"accessibility"</span>] = <span class="num">0.20</span>
+        w[<span class="str">"crowd_avoid"</span>] = <span class="num">0.15</span>
+
+    total = sum(
+        course[key] * weight
+        <span class="kw">for</span> key, weight <span class="kw">in</span> w.items()
+    )
+    <span class="kw">return</span> round(total, <span class="num">1</span>)  <span class="cmt"># 0–100 점수 반환</span></pre>
+    </div>
+
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>모델명</th>
+            <th>입력</th>
+            <th>출력</th>
+            <th>방식</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-label">WeatherRiskModel</td>
+            <td>기온, 습도, PM2.5, UV</td>
+            <td>LOW / CAUTION / HIGH</td>
+            <td class="td-mono">Rule-based</td>
+            <td><span class="badge badge-teal">✓ 완료</span></td>
+          </tr>
+          <tr>
+            <td class="td-label">TravelerProfileClassifier</td>
+            <td>언어, 동반자, 관심사, 체력</td>
+            <td>Cluster ID (1–5)</td>
+            <td class="td-mono">K-means</td>
+            <td><span class="badge badge-amber">⏳ 검증중</span></td>
+          </tr>
+          <tr>
+            <td class="td-label">CourseScoringModel</td>
+            <td>코스 피처 4종 + 프로필</td>
+            <td>Score (0–100)</td>
+            <td class="td-mono">Weighted Sum</td>
+            <td><span class="badge badge-teal">✓ 완료</span></td>
+          </tr>
+          <tr>
+            <td class="td-label">EmergencyPhraseEngine</td>
+            <td>언어 코드, 상황 태그</td>
+            <td>현지어 문장 배열</td>
+            <td class="td-mono">Static Map</td>
+            <td><span class="badge badge-teal">✓ 완료</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- ====== SECTION 2: 학습 로그 ====== -->
+  <section id="sec-log" class="doc-section">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-title-block">
+        <div class="section-label">Training Logs & Results</div>
+        <div class="section-title">학습 로그 / 결과</div>
+        <div class="section-sub">각 모델의 학습 이력, 성능 지표, 실험 결과를 기록합니다. 검증 데이터셋 기준 측정값 기준.</div>
+      </div>
+    </div>
+
+    <!-- Metric Bars -->
+    <div class="two-col">
+      <div class="metric-group">
+        <div class="metric-head">
+          <div class="metric-name">WeatherRiskModel<br><span style="font-size:11px;color:var(--gray-2);font-family:'DM Mono',monospace">Accuracy</span></div>
+          <div class="metric-score">94.2%</div>
+        </div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:94.2%"></div></div>
+        <div class="metric-detail">검증셋 1,200건 기준. False HIGH 오류율 3.8% — 보수적 설계로 허용 범위 내. 여름 폭염 케이스에서 특히 높은 정밀도.</div>
+      </div>
+      <div class="metric-group">
+        <div class="metric-head">
+          <div class="metric-name">TravelerProfileClassifier<br><span style="font-size:11px;color:var(--gray-2);font-family:'DM Mono',monospace">Silhouette Score</span></div>
+          <div class="metric-score">0.71</div>
+        </div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:71%"></div></div>
+        <div class="metric-detail">K=5 클러스터. 실루엣 스코어 0.71 — 양호한 군집 분리. Cluster 3 (패밀리형) 경계 불명확, 추가 레이블링 예정.</div>
+      </div>
+      <div class="metric-group">
+        <div class="metric-head">
+          <div class="metric-name">CourseScoringModel<br><span style="font-size:11px;color:var(--gray-2);font-family:'DM Mono',monospace">User Satisfaction (NPS)</span></div>
+          <div class="metric-score">+62</div>
+        </div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:78%"></div></div>
+        <div class="metric-detail">50인 파일럿 테스트 결과. NPS +62. "코스가 실제로 안전했다"는 긍정 응답 88%. 혼잡도 예측은 주말 이벤트 미반영 이슈 존재.</div>
+      </div>
+      <div class="metric-group">
+        <div class="metric-head">
+          <div class="metric-name">SOS Response Latency<br><span style="font-size:11px;color:var(--gray-2);font-family:'DM Mono',monospace">Avg. Response Time</span></div>
+          <div class="metric-score">1.3s</div>
+        </div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:87%;background:var(--amber)"></div></div>
+        <div class="metric-detail">SOS 호출 후 위치 전송까지 평균 1.3초. 목표 2초 이내 달성. 오프라인 상태에서는 캐시된 좌표 사용 — 정확도 ±50m.</div>
+      </div>
+    </div>
+
+    <!-- Log Block -->
+    <div class="log-block">
+      <div class="log-header">
+        <div class="log-title">training_run_2026-03-12.log</div>
+        <div class="log-status">COMPLETED</div>
+      </div>
+      <div class="log-row" style="background:rgba(255,255,255,0.06); font-size:9px; letter-spacing:0.04em; color:rgba(255,255,255,0.3)">
+        <div>TIMESTAMP</div><div>LEVEL</div><div>MESSAGE</div><div style="text-align:right">VALUE</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:02:14</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">WeatherRiskModel 학습 시작 — 데이터셋 로드 완료</div>
+        <div class="log-val">n=8,400</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:04:37</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">임계값 최적화 완료 (Temp, PM2.5, UV)</div>
+        <div class="log-val">acc=94.2%</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:11:02</div>
+        <div class="log-level-warn">WARN</div>
+        <div class="log-msg">TravelerClassifier — Cluster 3 경계 불명확, 수동 검토 필요</div>
+        <div class="log-val">sil=0.58</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:18:44</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">K-means 재학습 (K=5, iter=200) — 실루엣 스코어 개선</div>
+        <div class="log-val">sil=0.71</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:24:11</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">CourseScoringModel 가중치 캘리브레이션 완료</div>
+        <div class="log-val">rmse=3.2</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:30:58</div>
+        <div class="log-level-warn">WARN</div>
+        <div class="log-msg">주말 이벤트 데이터 미포함 — 혼잡도 예측 편향 가능성</div>
+        <div class="log-val">bias=+12%</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:35:22</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">전체 파이프라인 통합 테스트 통과</div>
+        <div class="log-val">pass=100%</div>
+      </div>
+      <div class="log-row">
+        <div class="log-ts">09:36:01</div>
+        <div class="log-level-info">INFO</div>
+        <div class="log-msg">모델 직렬화 완료 → safek_models_v1.2.pkl</div>
+        <div class="log-val">saved ✓</div>
+      </div>
+    </div>
+
+    <!-- Experiment Table -->
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>실험 ID</th>
+          <th>모델</th>
+          <th>변경 사항</th>
+          <th>결과</th>
+          <th>채택</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-mono">EXP-001</td>
+          <td>WeatherRisk</td>
+          <td>PM2.5 임계값 35→50 상향</td>
+          <td>Accuracy 91.4% → 94.2%</td>
+          <td><span class="badge badge-teal">채택</span></td>
+        </tr>
+        <tr>
+          <td class="td-mono">EXP-002</td>
+          <td>TravelerClassifier</td>
+          <td>K=3 클러스터 시도</td>
+          <td>Silhouette 0.63 — 너무 광범위</td>
+          <td><span class="badge badge-red">기각</span></td>
+        </tr>
+        <tr>
+          <td class="td-mono">EXP-003</td>
+          <td>TravelerClassifier</td>
+          <td>K=5로 재설정 + 체력 피처 추가</td>
+          <td>Silhouette 0.71 — 허용</td>
+          <td><span class="badge badge-teal">채택</span></td>
+        </tr>
+        <tr>
+          <td class="td-mono">EXP-004</td>
+          <td>CourseScoring</td>
+          <td>의료 접근성 가중치 0.20→0.35 (솔로)</td>
+          <td>User satisfaction +8pts</td>
+          <td><span class="badge badge-teal">채택</span></td>
+        </tr>
+        <tr>
+          <td class="td-mono">EXP-005</td>
+          <td>CourseScoring</td>
+          <td>실시간 Google Maps 혼잡도 연동</td>
+          <td>API 비용 과다 — 캐시 전환 필요</td>
+          <td><span class="badge badge-amber">보류</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight-box amber">
+      <div class="hb-title">⚠️ 다음 학습 주기 개선 항목</div>
+      <div class="hb-text">① Cluster 3 경계 명확화를 위한 추가 레이블링 (목표: 200건) ② 주말·공휴일 이벤트 데이터셋 보강 ③ EXP-005 API 비용 최적화 후 실시간 혼잡도 연동 재검토</div>
+    </div>
+
+  </section>
+
+  <!-- ====== SECTION 3: 와이어프레임 ====== -->
+  <section id="sec-wireframe" class="doc-section">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-title-block">
+        <div class="section-label">Wireframes</div>
+        <div class="section-title">와이어프레임</div>
+        <div class="section-sub">SafeK 앱의 주요 화면 구조와 컴포넌트 배치를 정의합니다. 온보딩 → 홈 → 코스 → 지도 → SOS 5개 핵심 화면.</div>
+      </div>
+    </div>
+
+    <!-- Onboarding -->
+    <div class="wf-section">
+      <div class="wf-section-label">A. 온보딩 플로우 (5 Steps)</div>
+      <div class="wf-screen-row">
+
+        <!-- Step 1: Language -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Step 1 of 5 · Choose language</div>
+              <div class="wf-text-line med" style="margin-top:12px"></div>
+              <div class="wf-text-line short"></div>
+              <div class="wf-grid-2" style="margin-top:10px">
+                <div class="wf-mini-card" style="background:var(--teal-light);border-color:var(--teal);color:var(--teal-mid)">EN</div>
+                <div class="wf-mini-card">JA</div>
+                <div class="wf-mini-card">ZH</div>
+                <div class="wf-mini-card">FR</div>
+              </div>
+              <div style="padding:0 8px;margin-top:8px">
+                <div class="wf-component wf-btn-block" style="border-radius:8px">Next →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">언어 선택</div>
+          <div class="wf-sub-caption">2열 그리드, 선택 시 하이라이트</div>
+        </div>
+
+        <!-- Step 2: Profile -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Step 2 of 5 · Your info</div>
+              <div style="padding:0 8px;margin-top:10px">
+                <div class="wf-label">NAME / NATIONALITY</div>
+                <div class="wf-component wf-card-block" style="height:32px;margin-bottom:8px">Text Input</div>
+                <div class="wf-label">DATE OF STAY</div>
+                <div class="wf-component wf-card-block" style="height:32px;margin-bottom:8px">Date Picker</div>
+                <div class="wf-label">TRAVEL STYLE</div>
+                <div class="wf-chip-row">
+                  <div class="wf-chip">Solo</div>
+                  <div class="wf-chip">Couple</div>
+                  <div class="wf-chip">Family</div>
+                </div>
+              </div>
+              <div style="padding:0 8px;margin-top:4px">
+                <div class="wf-component wf-btn-block" style="border-radius:8px">Next →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">프로필 입력</div>
+          <div class="wf-sub-caption">텍스트 입력 + 칩 선택 혼합</div>
+        </div>
+
+        <!-- Step 3: Interests -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Step 3 of 5 · Interests</div>
+              <div style="padding:8px">
+                <div class="wf-chip-row" style="padding:0;flex-wrap:wrap;row-gap:5px">
+                  <div class="wf-chip">Culture</div>
+                  <div class="wf-chip" style="background:var(--teal-light);border:1px solid var(--teal);color:var(--teal-mid)">Food</div>
+                  <div class="wf-chip">Nature</div>
+                  <div class="wf-chip">Shopping</div>
+                  <div class="wf-chip">Nightlife</div>
+                  <div class="wf-chip">K-pop</div>
+                </div>
+                <div class="wf-text-line short" style="margin-top:12px"></div>
+                <div class="wf-text-line med"></div>
+              </div>
+              <div style="padding:0 8px;margin-top:8px">
+                <div class="wf-component wf-btn-block" style="border-radius:8px">Next →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">관심사 선택</div>
+          <div class="wf-sub-caption">멀티 선택 태그 칩</div>
+        </div>
+
+        <!-- Step 4: Weather check -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Step 4 of 5 · Weather check</div>
+              <div style="padding:8px">
+                <div class="wf-component wf-card-block" style="height:60px;background:var(--amber-light);border-color:var(--amber);color:#633806">⚠ Heat wave · CAUTION</div>
+                <div style="margin-top:8px"></div>
+                <div class="wf-component wf-card-block" style="height:40px">Indoor priority tips</div>
+              </div>
+              <div style="padding:0 8px;margin-top:8px">
+                <div class="wf-component wf-btn-block" style="border-radius:8px">Understood →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">날씨 위험 알림</div>
+          <div class="wf-sub-caption">컬러 코드 배너 + 안내문</div>
+        </div>
+
+        <!-- Step 5: Complete -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Step 5 of 5 · All set!</div>
+              <div style="padding:8px;text-align:center;margin-top:20px">
+                <div style="width:50px;height:50px;border-radius:50%;background:var(--teal-light);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px">✓</div>
+                <div class="wf-text-line med" style="margin:0 auto 6px"></div>
+                <div class="wf-text-line short" style="margin:0 auto"></div>
+              </div>
+              <div style="padding:0 8px;margin-top:16px">
+                <div class="wf-component wf-btn-block" style="border-radius:8px">Start exploring</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">온보딩 완료</div>
+          <div class="wf-sub-caption">확인 화면 → 홈으로 이동</div>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="doc-divider">
+
+    <!-- Main Screens -->
+    <div class="wf-section">
+      <div class="wf-section-label">B. 메인 화면 4종</div>
+      <div class="wf-screen-row">
+
+        <!-- Home -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block" style="padding-bottom:14px">
+                ⚠ Heat wave · Indoor<br>
+                <span style="opacity:0.5;font-size:7px">Good morning · Hongdae</span>
+              </div>
+              <div style="margin:6px 8px;background:var(--amber-light);border:1px solid var(--amber);border-radius:7px;padding:7px;font-size:7px;font-family:'DM Mono',monospace;color:#633806">Alert banner</div>
+              <div class="wf-label" style="margin-top:6px">QUICK ACCESS</div>
+              <div class="wf-grid-2">
+                <div class="wf-mini-card">Map</div>
+                <div class="wf-mini-card">Course</div>
+                <div class="wf-mini-card" style="background:var(--amber-light)">Weather</div>
+                <div class="wf-mini-card" style="background:var(--red-light)">SOS</div>
+              </div>
+              <div class="wf-label">COURSES</div>
+              <div style="padding:0 8px">
+                <div class="wf-component wf-card-block" style="margin-bottom:6px;height:36px">Course card 1</div>
+                <div class="wf-component wf-card-block" style="height:36px">Course card 2</div>
+              </div>
+              <div class="wf-nav-block">
+                <div class="wf-nav-item active">Home</div>
+                <div class="wf-nav-item">Map</div>
+                <div class="wf-nav-item">Course</div>
+                <div class="wf-nav-item" style="color:var(--red)">SOS</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">홈 화면</div>
+          <div class="wf-sub-caption">날씨 배너 + 퀵 액세스 + 코스</div>
+        </div>
+
+        <!-- Map -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Nearby · Hongdae</div>
+              <div class="wf-map-area">[ Map Canvas ]<br>WC · i · Rx · 24h 핀</div>
+              <div class="wf-chip-row" style="padding:6px 8px;border-bottom:1px solid var(--gray-3)">
+                <div class="wf-chip">All</div>
+                <div class="wf-chip" style="background:#fff;border:1px solid var(--gray-3);color:var(--gray-1)">Toilet</div>
+                <div class="wf-chip" style="background:#fff;border:1px solid var(--gray-3);color:var(--gray-1)">Info</div>
+                <div class="wf-chip" style="background:#fff;border:1px solid var(--gray-3);color:var(--gray-1)">Rx</div>
+              </div>
+              <div style="padding:4px 8px">
+                <div class="wf-component wf-card-block" style="margin-bottom:5px;height:32px">Nearby item 1</div>
+                <div class="wf-component wf-card-block" style="margin-bottom:5px;height:32px">Nearby item 2</div>
+                <div class="wf-component wf-card-block" style="height:32px">Nearby item 3</div>
+              </div>
+              <div class="wf-nav-block">
+                <div class="wf-nav-item">Home</div>
+                <div class="wf-nav-item active">Map</div>
+                <div class="wf-nav-item">Course</div>
+                <div class="wf-nav-item" style="color:var(--red)">SOS</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">지도 화면</div>
+          <div class="wf-sub-caption">지도 캔버스 + 필터 칩 + 목록</div>
+        </div>
+
+        <!-- Course -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block">Recommended Course<br><span style="opacity:0.5;font-size:7px">Score 92/100 · Low risk</span></div>
+              <div style="padding:6px 8px">
+                <div class="wf-chip-row" style="padding:0;margin-bottom:8px">
+                  <div class="wf-chip">Indoor</div>
+                  <div class="wf-chip" style="background:var(--teal-light);border-color:var(--teal);color:var(--teal-mid)">Safe</div>
+                  <div class="wf-chip">3h</div>
+                </div>
+                <div style="background:var(--gray-4);border-radius:8px;padding:8px;margin-bottom:8px">
+                  <div style="font-size:7px;font-family:'DM Mono',monospace;color:var(--gray-1);margin-bottom:4px">SAFETY SCORE</div>
+                  <div class="metric-bar-bg" style="margin-bottom:0"><div class="metric-bar-fill" style="width:92%"></div></div>
+                </div>
+                <div style="font-size:7px;font-family:'DM Mono',monospace;color:var(--gray-2);margin-bottom:4px">STOPS</div>
+                <div class="wf-component wf-card-block" style="height:28px;margin-bottom:4px">① National Museum</div>
+                <div class="wf-component wf-card-block" style="height:28px;margin-bottom:4px">② Tourist Info</div>
+                <div class="wf-component wf-card-block" style="height:28px">③ Cafe Street</div>
+              </div>
+              <div class="wf-nav-block">
+                <div class="wf-nav-item">Home</div>
+                <div class="wf-nav-item">Map</div>
+                <div class="wf-nav-item active">Course</div>
+                <div class="wf-nav-item" style="color:var(--red)">SOS</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">코스 화면</div>
+          <div class="wf-sub-caption">스코어 바 + 경유지 목록</div>
+        </div>
+
+        <!-- SOS -->
+        <div>
+          <div class="wf-phone">
+            <div class="wf-status"><span>9:41</span><span>SafeK</span><span>100%</span></div>
+            <div class="wf-body">
+              <div class="wf-header-block" style="background:#A32D2D">SOS & Trust Center<br><span style="opacity:0.5;font-size:7px">Works offline · Any screen</span></div>
+              <div style="margin:6px 8px;background:var(--red-light);border:1px solid var(--red);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:16px;font-family:'DM Mono',monospace;font-weight:700;color:#A32D2D">1330</div>
+                <div style="font-size:7px;color:#791F1F">Korea Travel Helpline</div>
+              </div>
+              <div class="wf-grid-2">
+                <div class="wf-mini-card" style="background:var(--red-light)">119 Emergency</div>
+                <div class="wf-mini-card" style="background:var(--red-light)">112 Police</div>
+                <div class="wf-mini-card" style="background:var(--amber-light)">Taxi QR</div>
+                <div class="wf-mini-card" style="background:var(--purple-light)">Share Loc</div>
+              </div>
+              <div style="margin:6px 8px;border:1px solid var(--gray-3);border-radius:7px;padding:7px">
+                <div style="font-size:7px;font-family:'DM Mono',monospace;color:var(--gray-2);margin-bottom:4px">PHRASE CARDS</div>
+                <div class="wf-text-line med"></div>
+                <div class="wf-text-line med"></div>
+                <div class="wf-text-line short"></div>
+              </div>
+              <div class="wf-nav-block">
+                <div class="wf-nav-item">Home</div>
+                <div class="wf-nav-item">Map</div>
+                <div class="wf-nav-item">Course</div>
+                <div class="wf-nav-item active" style="color:var(--red)">SOS</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-caption">SOS 화면</div>
+          <div class="wf-sub-caption">긴급전화 + 상황카드 + 문장카드</div>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="doc-divider">
+
+    <!-- Annotations -->
+    <div class="wf-section-label">C. 핵심 UX 원칙</div>
+    <div class="annotation-wrap">
+      <div class="annotation-item">
+        <div class="ann-num">1</div>
+        <div>
+          <div class="ann-title">오프라인 우선 설계</div>
+          <div class="ann-desc">SOS, 문장 카드, 캐시된 지도 핀은 인터넷 없이 동작해야 합니다. 온라인 데이터는 백그라운드에서 점진적으로 갱신.</div>
+        </div>
+      </div>
+      <div class="annotation-item">
+        <div class="ann-num">2</div>
+        <div>
+          <div class="ann-title">1탭 SOS 접근</div>
+          <div class="ann-desc">어떤 화면에서도 하단 내비게이션 SOS 탭 1회로 긴급 화면 진입 가능. 진입 후 추가 탭 없이 즉시 전화 연결.</div>
+        </div>
+      </div>
+      <div class="annotation-item">
+        <div class="ann-num">3</div>
+        <div>
+          <div class="ann-title">컬러 코드 일관성</div>
+          <div class="ann-desc">Teal=안전/정상, Amber=주의/경고, Red=위험/긴급, Purple=정보/가이드. 모든 화면에서 동일 시맨틱 적용.</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ====== SECTION 4: 디자인 정책 ====== -->
+  <section id="sec-design" class="doc-section">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div class="section-title-block">
+        <div class="section-label">Design Policy</div>
+        <div class="section-title">디자인 정책 문서</div>
+        <div class="section-sub">SafeK의 시각 언어, 타이포그래피, 컴포넌트 규칙, 접근성 기준을 정의합니다. 모든 화면 구현의 기준 문서.</div>
+      </div>
+    </div>
+
+    <!-- 색상 시스템 -->
+    <div class="policy-block">
+      <div class="policy-head" onclick="togglePolicy(this)">
+        <div class="policy-icon ci-teal">🎨</div>
+        <div class="policy-title">색상 시스템 (Color System)</div>
+        <div class="policy-toggle">▾</div>
+      </div>
+      <div class="policy-body open">
+        <div class="color-swatch-row">
+          <div class="swatch">
+            <div class="swatch-color" style="background:#1D9E75"></div>
+            <div class="swatch-hex">#1D9E75</div>
+            <div class="swatch-name">Teal Primary</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#E1F5EE"></div>
+            <div class="swatch-hex">#E1F5EE</div>
+            <div class="swatch-name">Teal Light</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#0F6E56"></div>
+            <div class="swatch-hex">#0F6E56</div>
+            <div class="swatch-name">Teal Dark</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#1a1a2e"></div>
+            <div class="swatch-hex">#1a1a2e</div>
+            <div class="swatch-name">Navy</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#BA7517"></div>
+            <div class="swatch-hex">#BA7517</div>
+            <div class="swatch-name">Amber (주의)</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#E24B4A"></div>
+            <div class="swatch-hex">#E24B4A</div>
+            <div class="swatch-name">Red (위험)</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#534AB7"></div>
+            <div class="swatch-hex">#534AB7</div>
+            <div class="swatch-name">Purple (정보)</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#f8f8f4;border:1px solid #e8e8e4"></div>
+            <div class="swatch-hex">#f8f8f4</div>
+            <div class="swatch-name">BG Light</div>
+          </div>
+        </div>
+        <table class="doc-table">
+          <thead><tr><th>의미</th><th>Primary</th><th>Background</th><th>사용 맥락</th></tr></thead>
+          <tbody>
+            <tr><td class="td-label">안전 / 정상</td><td class="td-mono">#1D9E75</td><td class="td-mono">#E1F5EE</td><td>안전 코스, 정상 날씨, 통과 상태</td></tr>
+            <tr><td class="td-label">주의 / 경고</td><td class="td-mono">#BA7517</td><td class="td-mono">#FAEEDA</td><td>폭염/미세먼지 경보, 주의 배너</td></tr>
+            <tr><td class="td-label">위험 / 긴급</td><td class="td-mono">#E24B4A</td><td class="td-mono">#FCEBEB</td><td>SOS 화면, 긴급 버튼, 오류 상태</td></tr>
+            <tr><td class="td-label">정보 / 가이드</td><td class="td-mono">#534AB7</td><td class="td-mono">#EEEDFE</td><td>야간 코스 배지, 가이드 팁</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 타이포그래피 -->
+    <div class="policy-block">
+      <div class="policy-head" onclick="togglePolicy(this)">
+        <div class="policy-icon ci-navy">Aa</div>
+        <div class="policy-title">타이포그래피 (Typography)</div>
+        <div class="policy-toggle">▾</div>
+      </div>
+      <div class="policy-body open">
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">기본 폰트</div>
+            <div class="spec-value">-apple-system, BlinkMacSystemFont, 'Segoe UI'</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">폰트 기준</div>
+            <div class="spec-value">시스템 폰트 스택 — 다국어 렌더링 우선</div>
+          </div>
+        </div>
+        <table class="doc-table" style="margin-top:16px">
+          <thead><tr><th>역할</th><th>Size</th><th>Weight</th><th>Color</th></tr></thead>
+          <tbody>
+            <tr><td>화면 제목 (ob-title)</td><td class="td-mono">22px</td><td class="td-mono">600</td><td class="td-mono">#1a1a2e</td></tr>
+            <tr><td>홈 헤더 제목</td><td class="td-mono">22px</td><td class="td-mono">700</td><td class="td-mono">#ffffff</td></tr>
+            <tr><td>카드 제목</td><td class="td-mono">14px</td><td class="td-mono">600</td><td class="td-mono">#1a1a2e</td></tr>
+            <tr><td>본문 / 설명</td><td class="td-mono">13px</td><td class="td-mono">400</td><td class="td-mono">#888888</td></tr>
+            <tr><td>레이블 (Uppercase)</td><td class="td-mono">10–11px</td><td class="td-mono">600–700</td><td class="td-mono">#aaaaaa</td></tr>
+            <tr><td>배지 / 칩</td><td class="td-mono">10–12px</td><td class="td-mono">600</td><td>컨텍스트별</td></tr>
+            <tr><td>Step 인디케이터</td><td class="td-mono">10px</td><td class="td-mono">600</td><td class="td-mono">#1D9E75</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 컴포넌트 규칙 -->
+    <div class="policy-block">
+      <div class="policy-head" onclick="togglePolicy(this)">
+        <div class="policy-icon ci-purple">⬛</div>
+        <div class="policy-title">컴포넌트 규칙 (Component Rules)</div>
+        <div class="policy-toggle">▾</div>
+      </div>
+      <div class="policy-body">
+        <div class="two-col" style="margin-bottom:20px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px;font-family:'DM Mono',monospace;letter-spacing:0.05em">BORDER RADIUS</div>
+            <table class="doc-table">
+              <thead><tr><th>컴포넌트</th><th>Radius</th></tr></thead>
+              <tbody>
+                <tr><td>Phone 외곽</td><td class="td-mono">44px</td></tr>
+                <tr><td>카드 / 패널</td><td class="td-mono">14–16px</td></tr>
+                <tr><td>버튼 (CTA)</td><td class="td-mono">14px</td></tr>
+                <tr><td>입력 필드</td><td class="td-mono">12px</td></tr>
+                <tr><td>칩 / 배지</td><td class="td-mono">20px (pill)</td></tr>
+                <tr><td>아이콘 배경</td><td class="td-mono">10px</td></tr>
+                <tr><td>지도 핀</td><td class="td-mono">50% (원형)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px;font-family:'DM Mono',monospace;letter-spacing:0.05em">SPACING</div>
+            <table class="doc-table">
+              <thead><tr><th>영역</th><th>값</th></tr></thead>
+              <tbody>
+                <tr><td>화면 좌우 패딩</td><td class="td-mono">20px</td></tr>
+                <tr><td>카드 간격</td><td class="td-mono">12px</td></tr>
+                <tr><td>섹션 상단 여백</td><td class="td-mono">16–22px</td></tr>
+                <tr><td>버튼 좌우 마진</td><td class="td-mono">20px (각)</td></tr>
+                <tr><td>칩 행 간격</td><td class="td-mono">gap: 7–8px</td></tr>
+                <tr><td>카드 내부 패딩</td><td class="td-mono">14px</td></tr>
+                <tr><td>CTA 버튼 높이</td><td class="td-mono">padding: 15px</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:12px;font-family:'DM Mono',monospace;letter-spacing:0.05em">INTERACTION STATES</div>
+        <ul class="rule-list">
+          <li class="rule-item"><div class="rule-dot"></div>선택 상태: border 2px solid + 배경 Light 버전 (e.g., teal → #E1F5EE)</li>
+          <li class="rule-item"><div class="rule-dot"></div>Hover: border-color 강조 또는 배경 #f5fcf9, opacity 변화는 CTA 버튼에만 적용 (0.88)</li>
+          <li class="rule-item"><div class="rule-dot"></div>비활성: opacity 0.4, pointer-events none</li>
+          <li class="rule-item"><div class="rule-dot"></div>transition: all 0.15s — 모든 상태 전환에 균일 적용</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 접근성 -->
+    <div class="policy-block">
+      <div class="policy-head" onclick="togglePolicy(this)">
+        <div class="policy-icon ci-amber">♿</div>
+        <div class="policy-title">접근성 & 다국어 (Accessibility & i18n)</div>
+        <div class="policy-toggle">▾</div>
+      </div>
+      <div class="policy-body">
+        <ul class="rule-list" style="margin-bottom:20px">
+          <li class="rule-item"><div class="rule-dot"></div>모든 텍스트 컬러는 배경 대비 WCAG AA 기준(4.5:1) 이상 준수</li>
+          <li class="rule-item"><div class="rule-dot"></div>터치 타겟 최소 크기 44×44px — 모바일 조작 용이성 확보</li>
+          <li class="rule-item"><div class="rule-dot"></div>색상만으로 상태 전달 금지 — 아이콘 또는 텍스트 보조 레이블 필수 병기</li>
+          <li class="rule-item"><div class="rule-dot"></div>SOS 화면: 고대비 red(#A32D2D on #FCEBEB) 유지, 긴급 상황 시 인지 우선</li>
+          <li class="rule-item"><div class="rule-dot"></div>지원 언어: EN, JA, ZH(간체), FR, DE, ES — RTL 미지원(1.0 기준)</li>
+          <li class="rule-item"><div class="rule-dot"></div>폰트 크기 최소 10px(레이블), 본문 최소 13px — 소형 화면 가독성 기준</li>
+          <li class="rule-item"><div class="rule-dot"></div>오프라인 상태에서 기능 저하 시 반드시 사용자에게 시각적 피드백 제공</li>
+        </ul>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">지원 화면 폭</div>
+            <div class="spec-value">320px – 428px (모바일)</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">앱 최소 폰트</div>
+            <div class="spec-value">10px (레이블)</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">터치 타겟</div>
+            <div class="spec-value">min 44 × 44px</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">지원 언어 (v1.0)</div>
+            <div class="spec-value">EN · JA · ZH · FR · DE · ES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 금지 사항 -->
+    <div class="policy-block">
+      <div class="policy-head" onclick="togglePolicy(this)">
+        <div class="policy-icon ci-red">🚫</div>
+        <div class="policy-title">디자인 금지 사항 (Don'ts)</div>
+        <div class="policy-toggle">▾</div>
+      </div>
+      <div class="policy-body">
+        <ul class="rule-list">
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>SOS 버튼의 red 컬러를 다른 기능에 재사용하지 않는다 — 시맨틱 혼동 방지</li>
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>카드 내 3단계 이상 중첩 컴포넌트 사용 금지 — 스캔 용이성 저하</li>
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>온보딩 5단계 이후 추가 단계 삽입 금지 — 완료까지 5탭 이내 원칙</li>
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>지도 핀 8개 초과 동시 표시 금지 — 인지 과부하 방지</li>
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>전체 화면 팝업 남용 금지 — 배너/인라인 알림 우선 사용</li>
+          <li class="rule-item"><div class="rule-dot" style="background:var(--red)"></div>임의의 새 색상 추가 금지 — 시스템 정의 8색 팔레트 준수</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+function switchTab(key) {
+  // Update tabs
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  // Map key to section id
+  const map = { model: 'sec-model', log: 'sec-log', wireframe: 'sec-wireframe', design: 'sec-design' };
+  document.querySelectorAll('.doc-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(map[key]).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function togglePolicy(head) {
+  const body = head.nextElementSibling;
+  const toggle = head.querySelector('.policy-toggle');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  toggle.textContent = isOpen ? '▸' : '▾';
+}
+</script>
+</body>
+</html>

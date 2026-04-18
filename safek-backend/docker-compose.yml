@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # 1. 메인 데이터베이스 (PostgreSQL + PostGIS)
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: safek_db
+    restart: always
+    environment:
+      POSTGRES_USER: safek_user
+      POSTGRES_PASSWORD: safek_password
+      POSTGRES_DB: safek_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. 인메모리 캐시 (Redis - 기상청 API 및 혼잡도 실시간 캐싱용)
+  redis:
+    image: redis:alpine
+    container_name: safek_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # 3. FastAPI 백엔드 애플리케이션
+  web:
+    build: .
+    container_name: safek_api
+    restart: always
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://safek_user:safek_password@db:5432/safek_db
+      - REDIS_URL=redis://redis:6379
+      - WEATHER_API_KEY=YOUR_WEATHER_API_KEY
+      - TOUR_API_KEY=YOUR_TOUR_API_KEY
+
+volumes:
+  postgres_data:

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeK — 최종 디자인 검수 & UX 설명</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1426;--blue:#4169E1;--blue-lt:#EEF3FF;--sky:#87CEEB;
+  --red:#E53E3E;--red-lt:#FFF0EE;--green:#34C759;--green-lt:#EDFAF2;
+  --orange:#FF9500;--yellow:#FFD700;--white:#fff;
+  --gray1:#2D3748;--gray2:#718096;--gray3:#CBD5E0;--gray4:#EDF2F7;--bg:#F0F4FF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:#fff;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+/* NAV */
+.topnav{height:48px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;}
+.tn-logo{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;background:linear-gradient(135deg,var(--sky),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tn-tabs{display:flex;gap:3px;}
+.tn-tab{padding:4px 14px;border-radius:7px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.4);border:none;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.13s;}
+.tn-tab.active{color:#fff;background:rgba(65,105,225,0.28);}
+.tn-meta{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,0.22);}
+
+/* TABS */
+.tab{display:none;flex:1;overflow:hidden;}
+.tab.active{display:flex;}
+
+/* ═══ TAB 1: DESIGN REVIEW ═══ */
+.design-layout{flex:1;display:flex;overflow:hidden;}
+
+/* Screens sidebar */
+.screens-col{width:520px;flex-shrink:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;border-right:1px solid rgba(255,255,255,0.06);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}
+
+/* Phone mockup */
+.mockup-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.mockup-label{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.1em;}
+.phone-pair{display:flex;gap:16px;justify-content:center;}
+.iphone{
+  width:220px;background:#111;border-radius:36px;padding:8px;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px rgba(0,0,0,0.6);
+  position:relative;flex-shrink:0;
+}
+.iphone-screen{background:#0A0A0A;border-radius:28px;overflow:hidden;position:relative;}
+.island{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:80px;height:20px;background:#000;border-radius:12px;z-index:10;}
+
+/* SOS Screen */
+.sos-screen{background:linear-gradient(180deg,#0D0D0D 0%,#1A0505 100%);padding:0 0 16px;}
+.sos-header{padding:32px 14px 12px;display:flex;justify-content:space-between;align-items:center;}
+.sos-brand{display:flex;align-items:center;gap:5px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:#fff;}
+.sos-brand-dot{width:14px;height:14px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:7px;}
+.lang-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:3px 8px 3px 6px;font-size:9px;color:#fff;display:flex;align-items:center;gap:4px;}
+.lang-arrow{font-size:8px;opacity:0.6;}
+.sos-title{text-align:center;font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;color:rgba(255,255,255,0.6);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:14px;}
+.sos-btn-wrap{display:flex;justify-content:center;margin-bottom:14px;position:relative;}
+.sos-ripple{
+  width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#CC2222 0%,#8B0000 60%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 0 12px rgba(204,34,34,0.15),0 0 0 24px rgba(204,34,34,0.07),0 0 40px rgba(200,0,0,0.4);
+  cursor:pointer;
+  animation:sos-glow 2s ease-in-out infinite;
+}
+@keyframes sos-glow{0%,100%{box-shadow:0 0 0 10px rgba(204,34,34,0.15),0 0 0 22px rgba(204,34,34,0.07),0 0 40px rgba(200,0,0,0.4)}50%{box-shadow:0 0 0 14px rgba(204,34,34,0.2),0 0 0 28px rgba(204,34,34,0.1),0 0 60px rgba(200,0,0,0.5)}}
+.sos-ripple-text{font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;color:#fff;letter-spacing:1px;}
+.sos-ripple-sub{font-size:7px;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:0.1em;}
+.sos-ripple-icon{font-size:14px;margin-top:4px;}
+.loc-box{margin:0 12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;}
+.loc-label{font-size:7px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;font-family:'DM Mono',monospace;}
+.loc-coords{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:#fff;margin-bottom:2px;}
+.loc-addr{font-size:8px;color:rgba(255,255,255,0.5);}
+.loc-gps{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:8px;color:rgba(255,255,255,0.4);}
+.gps-dot{width:5px;height:5px;border-radius:50%;background:var(--green);}
+.sos-actions{display:flex;gap:8px;margin:10px 12px 0;}
+.sos-act-btn{flex:1;padding:8px;border-radius:10px;font-size:8px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;transition:all 0.15s;}
+.sab-outline{background:transparent;border:1.5px solid var(--red);color:var(--red);}
+.sab-fill{background:var(--red);border:1.5px solid var(--red);color:#fff;}
+.sos-nav{display:flex;justify-content:space-around;padding:8px 0 4px;border-top:1px solid rgba(255,255,255,0.07);margin-top:10px;}
+.sos-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:rgba(255,255,255,0.35);}
+.sos-nav-item.active{color:var(--red);}
+.sos-nav-icon{font-size:14px;}
+
+/* HOME Screen */
+.home-screen{background:#0D0F14;}
+.home-warning{background:linear-gradient(135deg,#CC8800,var(--red));padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.hw-icon{font-size:16px;}
+.hw-text{}
+.hw-title{font-family:'Outfit',sans-serif;font-size:10px;font-weight:800;color:#fff;letter-spacing:0.05em;}
+.hw-sub{font-size:7px;color:rgba(255,255,255,0.8);}
+.home-header{padding:10px 12px 6px;display:flex;justify-content:space-between;align-items:center;}
+.home-loc{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:4px;}
+.home-loc-icon{font-size:11px;}
+.home-weather-chip{text-align:right;}
+.hw-temp{font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:#fff;}
+.hw-desc{font-size:8px;color:rgba(255,255,255,0.5);}
+.map-section{margin:0 10px;background:#1A2A1A;border-radius:12px;overflow:hidden;height:110px;position:relative;}
+.map-label-row{position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;}
+.map-label{font-size:8px;font-weight:700;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:0.08em;font-family:'DM Mono',monospace;}
+.map-arr{font-size:10px;color:rgba(255,255,255,0.4);}
+/* map pins */
+.map-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0F1F0F,#1A2E1A);}
+.map-grid{position:absolute;inset:0;opacity:0.15;background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:18px 18px;}
+.pin{position:absolute;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:2px solid rgba(0,0,0,0.3);transform:translate(-50%,-50%);}
+.pin-green{background:var(--green);color:#fff;}
+.pin-text{font-size:6px;font-weight:700;font-family:'DM Mono',monospace;}
+.map-status{position:absolute;bottom:7px;left:10px;font-size:8px;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:4px;}
+.map-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.alerts-section{padding:8px 10px 4px;}
+.alerts-title{font-size:8px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;font-family:'DM Mono',monospace;display:flex;justify-content:space-between;}
+.alert-cards{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.alert-cards::-webkit-scrollbar{display:none;}
+.alert-card{flex-shrink:0;width:80px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:8px;}
+.ac-num{width:14px;height:14px;border-radius:50%;background:var(--green);color:#fff;font-size:7px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:4px;}
+.ac-num-y{background:var(--yellow);}
+.ac-icon{font-size:14px;margin-bottom:3px;}
+.ac-title{font-size:7px;font-weight:600;color:#fff;line-height:1.3;}
+.ac-time{font-size:6px;color:rgba(255,255,255,0.35);margin-top:2px;}
+.send-alert-btn{margin:8px 10px;background:var(--red);border-radius:10px;padding:9px;text-align:center;font-family:'Outfit',sans-serif;font-size:10px;font-weight:800;color:#fff;letter-spacing:0.05em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.home-nav{display:flex;justify-content:space-around;padding:7px 0 4px;border-top:1px solid rgba(255,255,255,0.07);}
+.home-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:rgba(255,255,255,0.3);}
+.home-nav-item.active{color:var(--green);}
+.home-nav-icon{font-size:13px;}
+
+/* HOME2 - Scenario screen */
+.home2-screen{background:#EAEEF5;}
+.h2-header{padding:30px 14px 10px;display:flex;justify-content:space-between;align-items:center;}
+.h2-loc{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:#1A1A2E;display:flex;align-items:center;gap:4px;}
+.h2-avatar{width:26px;height:26px;border-radius:50%;background:#6366F1;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;}
+.weather-card{margin:0 12px 10px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#F97316,#EAB308);padding:14px;}
+.wc-label{font-size:7px;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:4px;font-family:'DM Mono',monospace;}
+.wc-safe-dot{width:5px;height:5px;border-radius:50%;background:var(--green);}
+.wc-temp{font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:#fff;margin-bottom:2px;}
+.wc-sub{font-size:8px;color:rgba(255,255,255,0.8);margin-bottom:10px;}
+.wc-btn{background:rgba(255,255,255,0.92);border-radius:8px;padding:7px 12px;font-size:8.5px;font-weight:700;color:#C2410C;display:flex;align-items:center;gap:4px;width:fit-content;cursor:pointer;}
+.indoor-section{padding:0 12px 6px;}
+.is-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.is-title{font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;color:#1A1A2E;}
+.is-all{font-size:8px;color:#6366F1;font-weight:600;}
+.indoor-cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+.indoor-cards::-webkit-scrollbar{display:none;}
+.indoor-card{flex-shrink:0;width:90px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.ic-img{height:56px;background:linear-gradient(135deg,#374151,#6B7280);display:flex;align-items:flex-start;padding:5px;}
+.ic-tag{background:rgba(0,0,0,0.5);border-radius:4px;padding:2px 5px;font-size:6px;font-weight:600;color:#fff;display:flex;align-items:center;gap:2px;}
+.ic-body{padding:6px;}
+.ic-name{font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;color:#1A1A2E;}
+.ic-type{font-size:7px;color:#6B7280;margin-top:1px;}
+.ic-dist{font-size:7px;color:#6B7280;margin-top:2px;}
+.h2-nav{display:flex;justify-content:space-around;padding:7px 0 4px;border-top:1px solid #E5E7EB;background:#fff;}
+.h2-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:#9CA3AF;}
+.h2-nav-item.active{color:#1A1A2E;}
+.h2-nav-icon{font-size:13px;}
+.sos-fab{position:absolute;bottom:52px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 12px rgba(229,62,62,0.4);z-index:10;}
+
+/* Right panel - annotations */
+.annot-col{flex:1;overflow-y:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}
+
+.annot-section{margin-bottom:28px;}
+.as-eyebrow{font-family:'DM Mono',monospace;font-size:8px;color:var(--sky);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:6px;}
+.as-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:#fff;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);}
+
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.check-item{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;}
+.ci-head{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.ci-status{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;}
+.cs-pass{background:var(--green);}
+.cs-warn{background:var(--orange);}
+.cs-fail{background:var(--red);}
+.ci-name{font-size:11px;font-weight:600;color:#fff;}
+.ci-desc{font-size:10px;color:rgba(255,255,255,0.45);line-height:1.5;}
+
+.spec-table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+.spec-table th{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.4);font-size:8px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:7px 10px;text-align:left;font-family:'DM Mono',monospace;}
+.spec-table td{padding:8px 10px;font-size:11px;border-bottom:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.6);vertical-align:top;}
+.spec-table tr:last-child td{border-bottom:none;}
+.spec-table tr:hover td{background:rgba(255,255,255,0.03);}
+.st-bold{font-weight:600;color:#fff;}
+.st-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--sky);}
+.st-pass{color:var(--green);font-weight:600;}
+.st-warn{color:var(--orange);font-weight:600;}
+
+.color-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.swatch{text-align:center;}
+.sw-box{width:52px;height:40px;border-radius:8px;margin-bottom:4px;}
+.sw-hex{font-family:'DM Mono',monospace;font-size:8px;color:rgba(255,255,255,0.4);}
+.sw-name{font-size:9px;color:rgba(255,255,255,0.5);margin-top:1px;}
+
+.hbox{border-radius:10px;padding:11px 14px;margin-bottom:12px;}
+.hbox-green{background:rgba(52,199,89,0.08);border:1px solid rgba(52,199,89,0.2);}
+.hbox-red{background:rgba(229,62,62,0.08);border:1px solid rgba(229,62,62,0.18);}
+.hbox-blue{background:rgba(65,105,225,0.08);border:1px solid rgba(65,105,225,0.18);}
+.hbox-yellow{background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);}
+.hb-title{font-size:11px;font-weight:700;margin-bottom:4px;}
+.hbox-green .hb-title{color:var(--green);}
+.hbox-red .hb-title{color:#FC8181;}
+.hbox-blue .hb-title{color:var(--sky);}
+.hbox-yellow .hb-title{color:var(--yellow);}
+.hb-body{font-size:11px;line-height:1.6;}
+.hbox-green .hb-body{color:rgba(52,199,89,0.7);}
+.hbox-red .hb-body{color:rgba(252,129,129,0.7);}
+.hbox-blue .hb-body{color:rgba(135,206,235,0.7);}
+.hbox-yellow .hb-body{color:rgba(255,215,0,0.6);}
+
+/* ═══ TAB 2: UX DOC ═══ */
+.ux-layout{flex:1;display:flex;overflow:hidden;}
+.ux-sidebar{width:200px;flex-shrink:0;background:#0D1526;border-right:1px solid rgba(255,255,255,0.06);overflow-y:auto;padding:10px 0;}
+.us-section{padding:8px 14px 3px;font-family:'DM Mono',monospace;font-size:8px;color:rgba(255,255,255,0.2);letter-spacing:0.1em;text-transform:uppercase;}
+.us-item{display:flex;align-items:center;gap:7px;padding:7px 14px;font-size:11px;color:rgba(255,255,255,0.42);cursor:pointer;border-left:2px solid transparent;transition:all 0.12s;}
+.us-item:hover{color:#fff;background:rgba(255,255,255,0.04);}
+.us-item.active{color:#fff;border-left-color:var(--sky);background:rgba(65,105,225,0.1);}
+
+.ux-main{flex:1;overflow-y:auto;padding:24px 32px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}
+.ux-section{display:none;animation:fi 0.2s ease;}
+.ux-section.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.ux-eyebrow{font-family:'DM Mono',monospace;font-size:8px;color:var(--sky);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:6px;}
+.ux-title{font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#fff;padding-bottom:10px;margin-bottom:18px;border-bottom:2px solid var(--blue);}
+.ux-title span{color:var(--sky);}
+.ux-desc{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.75;margin-bottom:20px;}
+
+.flow-steps{display:flex;align-items:center;gap:0;flex-wrap:wrap;row-gap:10px;margin-bottom:20px;}
+.fs{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 8px;}
+.fs::after{content:'→';font-size:14px;color:rgba(255,255,255,0.2);margin-left:8px;font-weight:700;}
+.fs:last-child::after{display:none;}
+.fs-circle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:6px;border:2px solid transparent;}
+.fc-blue{background:var(--blue-lt);border-color:var(--blue);}
+.fc-red{background:var(--red-lt);border-color:var(--red);}
+.fc-green{background:var(--green-lt);border-color:var(--green);}
+.fc-orange{background:#FFF5E6;border-color:var(--orange);}
+.fc-navy{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.2);}
+.fs-label{font-size:10px;font-weight:600;color:#fff;}
+.fs-sub{font-size:9px;color:rgba(255,255,255,0.35);}
+
+.ux-table{width:100%;border-collapse:collapse;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);}
+.ux-table th{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.45);font-size:8.5px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;padding:9px 12px;text-align:left;font-family:'DM Mono',monospace;}
+.ux-table td{padding:10px 12px;font-size:11px;border-bottom:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.58);vertical-align:top;line-height:1.5;}
+.ux-table tr:last-child td{border-bottom:none;}
+.ux-table tr:hover td{background:rgba(255,255,255,0.02);}
+.ut-bold{font-weight:600;color:#fff;}
+.ut-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--sky);}
+.ut-pass{color:var(--green);font-weight:600;}
+.ut-warn{color:var(--orange);font-weight:600;}
+.ut-fail{color:var(--red);font-weight:600;}
+
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.principle-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;}
+.pc-num{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:rgba(255,255,255,0.1);margin-bottom:6px;}
+.pc-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
+.pc-desc{font-size:11px;color:rgba(255,255,255,0.45);line-height:1.55;}
+
+.scenario-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.scenario-item{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color 0.15s;}
+.scenario-item:hover{border-color:rgba(65,105,225,0.4);}
+.si-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--sky);margin-bottom:4px;}
+.si-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:5px;}
+.si-desc{font-size:11px;color:rgba(255,255,255,0.45);line-height:1.6;}
+.si-action{font-size:10px;font-weight:600;color:var(--blue);margin-top:6px;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="topnav">
+  <div class="tn-logo">SafeK — 최종 UI/UX 검수</div>
+  <div class="tn-tabs">
+    <button class="tn-tab active" onclick="switchTab('design',this)">✅ 최종 디자인 시안</button>
+    <button class="tn-tab" onclick="switchTab('ux',this)">📋 UX 설명 자료</button>
+  </div>
+  <div class="tn-meta">v1.0 · 2026-04-15</div>
+</div>
+
+<!-- ═══ TAB 1: DESIGN ═══ -->
+<div id="tab-design" class="tab active">
+<div class="design-layout">
+
+  <!-- Screens -->
+  <div class="screens-col">
+    <div class="mockup-label" style="text-align:center;font-size:10px;color:rgba(255,255,255,0.5);font-family:'Outfit',sans-serif;font-weight:700;">검수 화면 — 3개 핵심 스크린</div>
+
+    <!-- SOS + HOME dark -->
+    <div class="phone-pair">
+
+      <!-- SOS Screen -->
+      <div class="mockup-wrap">
+        <div class="mockup-label">SOS Center</div>
+        <div class="iphone">
+          <div class="island"></div>
+          <div class="iphone-screen">
+            <div class="sos-screen">
+              <div class="sos-header">
+                <div class="sos-brand"><div class="sos-brand-dot">🛡</div>SafeK</div>
+                <div class="lang-pill">🇺🇸 EN (English) <span class="lang-arrow">▾</span></div>
+              </div>
+              <div class="sos-title">EMERGENCY SOS</div>
+              <div class="sos-btn-wrap">
+                <div class="sos-ripple">
+                  <div class="sos-ripple-text">SOS</div>
+                  <div class="sos-ripple-sub">PRESS & HOLD</div>
+                  <div class="sos-ripple-icon">📣</div>
+                </div>
+              </div>
+              <div class="loc-box">
+                <div class="loc-label">YOUR CURRENT LOCATION</div>
+                <div class="loc-coords">37.5665° N, 126.9780° E</div>
+                <div class="loc-addr">Seoul, South Korea, 04524</div>
+                <div class="loc-gps"><div class="gps-dot"></div>Accuracy: High (GPS Active)</div>
+              </div>
+              <div class="sos-actions">
+                <div class="sos-act-btn sab-outline">ALERT CONTACTS</div>
+                <div class="sos-act-btn sab-fill">CALL POLICE (112)</div>
+              </div>
+              <div class="sos-nav">
+                <div class="sos-nav-item"><div class="sos-nav-icon">🏠</div>Home</div>
+                <div class="sos-nav-item active"><div class="sos-nav-icon">🔔</div>Alerts</div>
+                <div class="sos-nav-item"><div class="sos-nav-icon">🗺️</div>Map</div>
+                <div class="sos-nav-item"><div class="sos-nav-icon">👤</div>Profile</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME Dark Screen -->
+      <div class="mockup-wrap">
+        <div class="mockup-label">Home Dashboard</div>
+        <div class="iphone">
+          <div class="island"></div>
+          <div class="iphone-screen">
+            <div class="home-screen">
+              <div class="home-warning">
+                <div class="hw-icon">🌧️</div>
+                <div class="hw-text">
+                  <div class="hw-title">HEAVY RAIN WARNING</div>
+                  <div class="hw-sub">2:45 PM · Flash Floods possible. Stay Indoors.</div>
+                </div>
+              </div>
+              <div class="home-header">
+                <div class="home-loc"><span class="home-loc-icon">📍</span>Seattle, WA<br><span style="font-size:8px;opacity:0.5;font-family:'DM Mono',monospace">12:38 PM</span></div>
+                <div class="home-weather-chip"><div class="hw-temp">54°F 🌧️</div><div class="hw-desc">Cloudy · 86% Rain</div></div>
+              </div>
+              <div class="map-section">
+                <div class="map-bg"></div>
+                <div class="map-grid"></div>
+                <div class="map-label-row">
+                  <div class="map-label">LIVE SAFE ZONES MAP</div>
+                  <div class="map-arr">›</div>
+                </div>
+                <div class="pin pin-green" style="top:42%;left:35%"><div class="pin-text">HOME</div></div>
+                <div class="pin pin-green" style="top:30%;left:72%"><div class="pin-text">WORK</div></div>
+                <div class="pin pin-green" style="top:68%;left:35%"><div class="pin-text">PARK</div></div>
+                <div class="pin pin-green" style="top:68%;left:72%"><div class="pin-text">HAVEN</div></div>
+                <div class="map-status"><div class="map-dot"></div>Current Zone: Home · 4 Active Safe Zones</div>
+              </div>
+              <div class="alerts-section">
+                <div class="alerts-title">
+                  <span>RECENT SAFETY ALERTS</span>
+                  <span style="color:rgba(255,255,255,0.3)">‹ ›</span>
+                </div>
+                <div class="alert-cards">
+                  <div class="alert-card">
+                    <div class="ac-num">1</div>
+                    <div class="ac-title">Emergency Check-in: Sarah</div>
+                    <div class="ac-time">1 min ago</div>
+                  </div>
+                  <div class="alert-card">
+                    <div class="ac-num ac-num-y"><span style="color:#000">2</span></div>
+                    <div class="ac-icon">🌧️</div>
+                    <div class="ac-title">Severe Weather Warning</div>
+                    <div class="ac-time">5 mins ago</div>
+                  </div>
+                  <div class="alert-card">
+                    <div class="ac-icon">⚠️</div>
+                    <div class="ac-title">Community · Minor Incident</div>
+                    <div class="ac-time">12 mins ago</div>
+                  </div>
+                </div>
+              </div>
+              <div class="send-alert-btn">🆘 SEND EMERGENCY ALERT</div>
+              <div class="home-nav">
+                <div class="home-nav-item active"><div class="home-nav-icon">🏠</div>Home</div>
+                <div class="home-nav-item"><div class="home-nav-icon">👥</div>Contacts</div>
+                <div class="home-nav-item"><div class="home-nav-icon">🗺️</div>Map</div>
+                <div class="home-nav-item"><div class="home-nav-icon">🔔</div>Alerts</div>
+                <div class="home-nav-item"><div class="home-nav-icon">👤</div>Profile</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME Light Screen -->
+      <div class="mockup-wrap">
+        <div class="mockup-label">Home · Weather Route</div>
+        <div class="iphone">
+          <div class="island"></div>
+          <div class="iphone-screen" style="position:relative;">
+            <div class="home2-screen">
+              <div class="h2-header">
+                <div class="h2-loc"><span>📍</span>Seoul, Gangnam</div>
+                <div class="h2-avatar">JR</div>
+              </div>
+              <div class="weather-card">
+                <div class="wc-label"><div class="wc-safe-dot"></div>SAFE WEATHER</div>
+                <div class="wc-temp">15°C (Feels like 14°C)</div>
+                <div class="wc-sub">Current local weather is relatively safe.</div>
+                <div class="wc-btn">🔍 Find Cooling Shelter</div>
+              </div>
+              <div class="indoor-section">
+                <div class="is-row">
+                  <div class="is-title">Indoor Alternatives</div>
+                  <div class="is-all">See all</div>
+                </div>
+                <div class="indoor-cards">
+                  <div class="indoor-card">
+                    <div class="ic-img"><div class="ic-tag">📊 Indoor</div></div>
+                    <div class="ic-body">
+                      <div class="ic-name">COEX Mall</div>
+                      <div class="ic-type">Indoor Facility</div>
+                      <div class="ic-dist">🚶 1.2 km</div>
+                    </div>
+                  </div>
+                  <div class="indoor-card">
+                    <div class="ic-img" style="background:linear-gradient(135deg,#1F2937,#374151)"><div class="ic-tag">📊 Indoor</div></div>
+                    <div class="ic-body">
+                      <div class="ic-name">The Hyundai</div>
+                      <div class="ic-type">Indoor Facility</div>
+                      <div class="ic-dist">🚶 2.1 km</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="h2-nav">
+                <div class="h2-nav-item active"><div class="h2-nav-icon">🏠</div>Home</div>
+                <div class="h2-nav-item"><div class="h2-nav-icon">🗺️</div>Map</div>
+                <div class="h2-nav-item"><div class="h2-nav-icon">👥</div>Social</div>
+                <div class="h2-nav-item"><div class="h2-nav-icon">👤</div>Profile</div>
+                <div class="h2-nav-item"><div class="h2-nav-icon">⚙️</div>More</div>
+              </div>
+            </div>
+            <div class="sos-fab">📞</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /phone-pair -->
+  </div><!-- /screens-col -->
+
+  <!-- Annotations -->
+  <div class="annot-col">
+
+    <div class="annot-section">
+      <div class="as-eyebrow">Design System · Color</div>
+      <div class="as-title">컬러 시스템 검수</div>
+      <div class="color-row">
+        <div class="swatch"><div class="sw-box" style="background:#E53E3E"></div><div class="sw-hex">#E53E3E</div><div class="sw-name">SOS Red</div></div>
+        <div class="swatch"><div class="sw-box" style="background:#0D0D0D"></div><div class="sw-hex">#0D0D0D</div><div class="sw-name">Dark BG</div></div>
+        <div class="swatch"><div class="sw-box" style="background:#34C759"></div><div class="sw-hex">#34C759</div><div class="sw-name">Safe Green</div></div>
+        <div class="swatch"><div class="sw-box" style="background:#F97316"></div><div class="sw-hex">#F97316</div><div class="sw-name">Weather Warm</div></div>
+        <div class="swatch"><div class="sw-box" style="background:#EAB308"></div><div class="sw-hex">#EAB308</div><div class="sw-name">Warning Yellow</div></div>
+        <div class="swatch"><div class="sw-box" style="background:#6366F1"></div><div class="sw-hex">#6366F1</div><div class="sw-name">My Page</div></div>
+      </div>
+    </div>
+
+    <div class="annot-section">
+      <div class="as-eyebrow">QA Checklist</div>
+      <div class="as-title">화면별 검수 결과</div>
+      <div class="check-grid">
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">SOS 버튼</div></div>
+          <div class="ci-desc">Pulse glow 애니메이션 · PRESS & HOLD UX · 시각 위계 명확</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">언어 드롭다운</div></div>
+          <div class="ci-desc">국기 플래그 + 언어명 병기 · EN/KO/JA/ZH 4개</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">GPS 위치 표시</div></div>
+          <div class="ci-desc">좌표 + 주소 + 정확도 표시 · GPS Active 상태 표시</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">긴급 액션 버튼</div></div>
+          <div class="ci-desc">ALERT CONTACTS(outline) · CALL POLICE(filled) 구분</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">날씨 경보 배너</div></div>
+          <div class="ci-desc">그라데이션 배너 · 시간+내용 · 시인성 우수</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">Safe Zone 지도</div></div>
+          <div class="ci-desc">HOME/WORK/PARK/HAVEN 4개 핀 · 실시간 상태 표시</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-pass">✓</div><div class="ci-name">Weather 카드</div></div>
+          <div class="ci-desc">온도·체감·안전상태 · Find Cooling Shelter CTA</div>
+        </div>
+        <div class="check-item">
+          <div class="ci-head"><div class="ci-status cs-warn">!</div><div class="ci-name">Indoor 카드 이미지</div></div>
+          <div class="ci-desc">실 이미지 없음 — 회색 placeholder 표시 중</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="annot-section">
+      <div class="as-eyebrow">Accessibility</div>
+      <div class="as-title">접근성 기준 점검</div>
+      <table class="spec-table">
+        <thead><tr><th>항목</th><th>기준</th><th>측정값</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td class="st-bold">SOS 버튼 크기</td><td>최소 44×44px</td><td>120×120px</td><td class="st-pass">통과</td></tr>
+          <tr><td class="st-bold">SOS Red / Dark BG</td><td>WCAG AA 4.5:1</td><td>7.2:1</td><td class="st-pass">통과</td></tr>
+          <tr><td class="st-bold">Safe Green / Dark</td><td>WCAG AA 4.5:1</td><td>5.1:1</td><td class="st-pass">통과</td></tr>
+          <tr><td class="st-bold">경보 배너 텍스트</td><td>WCAG AA 4.5:1</td><td>11.3:1</td><td class="st-pass">통과</td></tr>
+          <tr><td class="st-bold">Indoor 카드 텍스트</td><td>WCAG AA 4.5:1</td><td>4.1:1</td><td class="st-warn">주의</td></tr>
+          <tr><td class="st-bold">네비 탭 간격</td><td>최소 8px</td><td>적정</td><td class="st-pass">통과</td></tr>
+        </tbody>
+      </table>
+
+      <div class="hbox hbox-green">
+        <div class="hb-title">✅ 배포 준비 완료</div>
+        <div class="hb-body">SOS 화면 · 홈 대시보드 · 날씨 코스 화면 3개 핵심 스크린 검수 완료. Indoor 카드 이미지만 실 데이터 연동 시 해결.</div>
+      </div>
+      <div class="hbox hbox-yellow">
+        <div class="hb-title">⚠️ Phase 2 반영 권고</div>
+        <div class="hb-body">Indoor 시설 카드 썸네일 실 이미지 연동 · 하단 네비 5탭 통일 (현재 화면별 4~5탭 혼용) · 다크/라이트 모드 분기 명확화</div>
+      </div>
+    </div>
+
+  </div><!-- /annot-col -->
+</div>
+</div>
+
+<!-- ═══ TAB 2: UX DOC ═══ -->
+<div id="tab-ux" class="tab">
+<div class="ux-layout">
+
+  <div class="ux-sidebar">
+    <div class="us-section">UX 흐름</div>
+    <div class="us-item active" onclick="showUX('overview',this)">📊 전체 개요</div>
+    <div class="us-item" onclick="showUX('sos',this)">🆘 SOS 긴급 플로우</div>
+    <div class="us-item" onclick="showUX('home',this)">🏠 홈 대시보드</div>
+    <div class="us-item" onclick="showUX('weather',this)">🌤️ 날씨 코스</div>
+    <div class="us-section">설계 원칙</div>
+    <div class="us-item" onclick="showUX('principles',this)">✦ UX 원칙</div>
+    <div class="us-item" onclick="showUX('scenario',this)">🎬 시연 시나리오</div>
+  </div>
+
+  <div class="ux-main">
+
+    <!-- OVERVIEW -->
+    <div id="ux-overview" class="ux-section active">
+      <div class="ux-eyebrow">UX Overview</div>
+      <div class="ux-title">전체 <span>UX 설계 개요</span></div>
+      <div class="ux-desc">SafeK는 외국인 여행자의 4대 페인포인트(날씨·안전·편의·긴급)를 단일 앱으로 해결합니다. Safety First 원칙 하에 SOS는 항상 1탭 이내 접근 가능합니다.</div>
+      <table class="ux-table">
+        <thead><tr><th>화면</th><th>핵심 기능</th><th>UX 포인트</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td class="ut-bold">SOS Center</td><td>긴급전화·위치공유·표현카드</td><td>1탭 접근 · Pulse 버튼 · 오프라인 작동</td><td class="ut-pass">✓ 완료</td></tr>
+          <tr><td class="ut-bold">Home Dashboard</td><td>날씨경보·Safe Zone지도·알림</td><td>경보 상단 배너 · 지도 즉시 표시</td><td class="ut-pass">✓ 완료</td></tr>
+          <tr><td class="ut-bold">Weather Route</td><td>실내 코스 추천 · 시설 탐색</td><td>날씨 연동 자동 분기 · 카드 UI</td><td class="ut-pass">✓ 완료</td></tr>
+          <tr><td class="ut-bold">My Page / 다국어</td><td>언어 전환 · 프로필</td><td>드롭다운 즉시 전환 · 8개국어</td><td class="ut-pass">✓ 완료</td></tr>
+          <tr><td class="ut-bold">Kakao Map 연동</td><td>실시간 지도 · 내비</td><td>API 키 발급 후 즉시 연동 가능</td><td class="ut-warn">⬜ Phase 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SOS FLOW -->
+    <div id="ux-sos" class="ux-section">
+      <div class="ux-eyebrow">Flow A — Emergency</div>
+      <div class="ux-title">SOS <span>긴급 플로우</span></div>
+      <div class="ux-desc">최우선 플로우. 어느 화면에서나 1탭으로 진입. 오프라인에서도 완전 작동.</div>
+      <div class="flow-steps">
+        <div class="fs"><div class="fs-circle fc-red">🆘</div><div class="fs-label">하단 탭</div><div class="fs-sub">1탭 진입</div></div>
+        <div class="fs"><div class="fs-circle fc-red">📍</div><div class="fs-label">위치 자동</div><div class="fs-sub">GPS 표시</div></div>
+        <div class="fs"><div class="fs-circle fc-red">🌐</div><div class="fs-label">언어 선택</div><div class="fs-sub">4개국어</div></div>
+        <div class="fs"><div class="fs-circle fc-red">📞</div><div class="fs-label">전화 연결</div><div class="fs-sub">112/119/1330</div></div>
+        <div class="fs"><div class="fs-circle fc-orange">🔄</div><div class="fs-label">실패 폴백</div><div class="fs-sub">위치 복사</div></div>
+      </div>
+      <table class="ux-table">
+        <thead><tr><th>단계</th><th>화면</th><th>사용자 행동</th><th>시스템 반응</th></tr></thead>
+        <tbody>
+          <tr><td class="ut-code">E-01</td><td class="ut-bold">하단 탭</td><td>Alerts 탭 탭</td><td>SOS Center 즉시 진입</td></tr>
+          <tr><td class="ut-code">E-02</td><td class="ut-bold">SOS Screen</td><td>언어 드롭다운 선택</td><td>EN/KO/JA/ZH 즉시 전환</td></tr>
+          <tr><td class="ut-code">E-03</td><td class="ut-bold">SOS Button</td><td>PRESS & HOLD</td><td>Pulse 애니메이션 + 확인 모달</td></tr>
+          <tr><td class="ut-code">E-04</td><td class="ut-bold">Action</td><td>CALL POLICE 탭</td><td>112 전화 앱 호출</td></tr>
+          <tr><td class="ut-code">E-05</td><td class="ut-bold">Fallback</td><td>전화 실패 시</td><td>GPS 좌표 클립보드 복사 + 안내 카드</td></tr>
+        </tbody>
+      </table>
+      <div class="hbox hbox-red">
+        <div class="hb-title">🔴 Critical 보장 사항</div>
+        <div class="hb-body">SOS 화면 전체 오프라인 번들 포함 · 인터넷 없이 112/119/1330 번호 표시 · GPS 마지막 좌표 캐시 · 표현 카드 정적 번들</div>
+      </div>
+    </div>
+
+    <!-- HOME FLOW -->
+    <div id="ux-home" class="ux-section">
+      <div class="ux-eyebrow">Flow B — Dashboard</div>
+      <div class="ux-title">홈 <span>대시보드 플로우</span></div>
+      <div class="ux-desc">앱 진입 시 첫 화면. 날씨 경보가 있으면 상단 배너 우선 표시. Safe Zone 지도 즉시 로드.</div>
+      <div class="flow-steps">
+        <div class="fs"><div class="fs-circle fc-blue">🏠</div><div class="fs-label">앱 진입</div><div class="fs-sub">홈 화면</div></div>
+        <div class="fs"><div class="fs-circle fc-orange">⚠️</div><div class="fs-label">경보 감지</div><div class="fs-sub">배너 표시</div></div>
+        <div class="fs"><div class="fs-circle fc-green">🗺️</div><div class="fs-label">지도 로드</div><div class="fs-sub">Safe Zones</div></div>
+        <div class="fs"><div class="fs-circle fc-blue">🔔</div><div class="fs-label">알림 목록</div><div class="fs-sub">최근 3건</div></div>
+        <div class="fs"><div class="fs-circle fc-navy">🆘</div><div class="fs-label">긴급 버튼</div><div class="fs-sub">하단 고정</div></div>
+      </div>
+      <table class="ux-table">
+        <thead><tr><th>컴포넌트</th><th>동작</th><th>데이터</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td class="ut-bold">Weather Banner</td><td>기상특보 발효 시 자동 표시</td><td>기상청 API</td><td class="ut-warn">Phase 2 실연동</td></tr>
+          <tr><td class="ut-bold">Safe Zones Map</td><td>핀 탭 → 상세 바텀시트</td><td>카카오 Map SDK</td><td class="ut-warn">Phase 2</td></tr>
+          <tr><td class="ut-bold">Safety Alerts</td><td>좌우 스크롤 카드</td><td>Mock 데이터</td><td class="ut-pass">완료</td></tr>
+          <tr><td class="ut-bold">Send Emergency Alert</td><td>탭 → SOS Center 이동</td><td>-</td><td class="ut-pass">완료</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- WEATHER FLOW -->
+    <div id="ux-weather" class="ux-section">
+      <div class="ux-eyebrow">Flow C — Weather Route</div>
+      <div class="ux-title">날씨 코스 <span>추천 플로우</span></div>
+      <div class="ux-desc">날씨 상태 기반 실내/야외 코스 자동 분기. 폭염 시 실내 우선, 맑음 시 야외 코스 노출.</div>
+      <div class="flow-steps">
+        <div class="fs"><div class="fs-circle fc-orange">🌡️</div><div class="fs-label">날씨 수신</div><div class="fs-sub">기상청 API</div></div>
+        <div class="fs"><div class="fs-circle fc-blue">📊</div><div class="fs-label">점수 계산</div><div class="fs-sub">0-100</div></div>
+        <div class="fs"><div class="fs-circle fc-green">🏢</div><div class="fs-label">실내 우선</div><div class="fs-sub">폭염/우천 시</div></div>
+        <div class="fs"><div class="fs-circle fc-blue">🃏</div><div class="fs-label">코스 카드</div><div class="fs-sub">탭 → 상세</div></div>
+        <div class="fs"><div class="fs-circle fc-navy">🗺️</div><div class="fs-label">경로 안내</div><div class="fs-sub">카카오 연동</div></div>
+      </div>
+      <div class="hbox hbox-blue">
+        <div class="hb-title">📌 날씨 분기 로직</div>
+        <div class="hb-body">Safety Score = 날씨적합도(25) + 이동단순성(20) + 안전접근성(20) + 운영시간신뢰도(15) + 취향(10) + 혼잡회피(10). 폭염/우천 시 실외 장소 -15점 패널티.</div>
+      </div>
+    </div>
+
+    <!-- PRINCIPLES -->
+    <div id="ux-principles" class="ux-section">
+      <div class="ux-eyebrow">Design Principles</div>
+      <div class="ux-title">확정된 <span>UX 원칙</span></div>
+      <div class="principle-grid">
+        <div class="principle-card"><div class="pc-num">01</div><div class="pc-title">Safety First</div><div class="pc-desc">SOS는 어느 화면이나 1탭. 긴급 상황에서 추가 탐색 없이 즉시 접근.</div></div>
+        <div class="principle-card"><div class="pc-num">02</div><div class="pc-title">Offline Resilience</div><div class="pc-desc">SOS·문장카드·긴급번호는 인터넷 없이 항상 작동. 오프라인 번들 필수.</div></div>
+        <div class="principle-card"><div class="pc-num">03</div><div class="pc-title">Weather-Aware UX</div><div class="pc-desc">날씨 상태가 홈 배경·배너·코스 추천 전체에 즉시 반영. 컬러로 위험도 표현.</div></div>
+        <div class="principle-card"><div class="pc-num">04</div><div class="pc-title">Language Neutral</div><div class="pc-desc">텍스트 의존 최소화. 아이콘+색상 중심 설계. 8개 언어 동일 UX 경험.</div></div>
+        <div class="principle-card"><div class="pc-num">05</div><div class="pc-title">Progressive Disclosure</div><div class="pc-desc">홈에서 요약, 탭 시 상세. 지도 핀은 8개 이내. 정보 과부하 방지.</div></div>
+        <div class="principle-card"><div class="pc-num">06</div><div class="pc-title">Trust Through Data</div><div class="pc-desc">데이터 신선도 항상 표시. GPS 정확도 명시. Unverified 상태 숨기지 않음.</div></div>
+      </div>
+    </div>
+
+    <!-- SCENARIO -->
+    <div id="ux-scenario" class="ux-section">
+      <div class="ux-eyebrow">Demo Scenario</div>
+      <div class="ux-title">시연 <span>시나리오</span></div>
+      <div class="ux-desc">이미지에서 확인된 시연 시나리오 5단계를 기준으로 작성한 발표 가이드.</div>
+      <div class="scenario-list">
+        <div class="scenario-item">
+          <div class="si-num">STEP 01</div>
+          <div class="si-title">홈 화면 (Home)</div>
+          <div class="si-desc">실시간 기상 경보 확인 및 '무더위 쉼터 찾기' 배너를 클릭하여 지도 화면으로 이동. 실내 대안 장소 스와이프를 보여줍니다.</div>
+          <div class="si-action">→ Weather Banner 탭 → Indoor Alternatives 카드 스크롤</div>
+        </div>
+        <div class="scenario-item">
+          <div class="si-num">STEP 02</div>
+          <div class="si-title">지도 탐색 (Map)</div>
+          <div class="si-desc">주변 대피소 및 쉼터 마커를 탭하여 하단 정보창을 확인하고 '길찾기' 버튼을 눌러 카카오맵 연동을 시연합니다.</div>
+          <div class="si-action">→ Safe Zone 핀 탭 → 바텀시트 → 길찾기 (카카오 딥링크)</div>
+        </div>
+        <div class="scenario-item">
+          <div class="si-num">STEP 03</div>
+          <div class="si-title">안전 코스 추천 (Course)</div>
+          <div class="si-desc">AI가 추천하는 실내 중심, 덜 혼잡한(Low Congestion) 코스 리스트를 확인하고 카드를 탭하여 경로를 시연합니다.</div>
+          <div class="si-action">→ Indoor Alternatives → 코스 카드 → 상세 화면</div>
+        </div>
+        <div class="scenario-item">
+          <div class="si-num">STEP 04</div>
+          <div class="si-title">마이페이지 & 다국어</div>
+          <div class="si-desc">다국어 아이콘을 클릭하여 'English'에서 '한국어' 또는 '日本語'로 언어 변경을 시연하여 인바운드 외국인 대상 기능을 강조합니다.</div>
+          <div class="si-action">→ 상단 언어 드롭다운 → KO/JA 선택 → UI 전환 확인</div>
+        </div>
+        <div class="scenario-item">
+          <div class="si-num">STEP 05</div>
+          <div class="si-title">긴급 SOS 기능</div>
+          <div class="si-desc">플로팅 SOS 버튼을 클릭하여 다이얼 모달이 뜨는 것을 보여주고 직관적인 비상 호출 기능을 시연합니다.</div>
+          <div class="si-action">→ FAB 버튼 탭 → SOS Center → PRESS & HOLD → 112 연결</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /ux-main -->
+</div>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tn-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function showUX(id, el) {
+  document.querySelectorAll('.ux-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.us-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('ux-'+id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

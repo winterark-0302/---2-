@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F172A">
+<title>SafeK</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --primary:#4F46E5; --primary-light:#818CF8;
+  --teal:#1D9E75; --red:#E11D48; --amber:#BA7517;
+  --dark:#0F172A; --slate:#1E293B; --gray:#64748B;
+  --muted:#94A3B8; --border:#E2E8F0; --bg:#F8FAFC;
+  --white:#FFFFFF; --radius:20px; --radius-sm:12px;
+  --shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--slate);overscroll-behavior:none;max-width:430px;margin:0 auto;min-height:100vh;position:relative}
+img{display:block}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:90px}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{display:none}
+
+/* ── NAV BAR ── */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;cursor:pointer;transition:color .2s;color:var(--muted);font-size:11px;font-weight:600}
+.nav-item.active,.nav-item:active{color:var(--primary)}
+.nav-item i{font-size:20px}
+
+/* ── SOS FAB ── */
+.sos-fab{position:fixed;bottom:80px;right:20px;width:54px;height:54px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:22px;box-shadow:0 4px 20px rgba(225,29,72,.45);z-index:99;cursor:pointer;animation:pulse-red 2.5s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 4px 20px rgba(225,29,72,.45)}50%{box-shadow:0 4px 30px rgba(225,29,72,.7)}}
+
+/* ── HEADER ── */
+.page-header{padding:20px 20px 12px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.page-header h1{font-size:22px;font-weight:800;color:var(--slate)}
+.page-header p{font-size:13px;color:var(--gray);margin-top:2px}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.section{padding:0 16px;margin-top:20px}
+.section-title{font-size:16px;font-weight:700;color:var(--slate);margin-bottom:12px}
+
+/* ── HOME ── */
+.home-hero{margin:16px;border-radius:var(--radius);padding:20px;color:white;position:relative;overflow:hidden}
+.home-hero.rain{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.home-hero.sunny{background:linear-gradient(135deg,#065f46,#059669)}
+.home-hero.heat{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
+.home-hero.cloudy{background:linear-gradient(135deg,#374151,#6b7280)}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-size:26px;font-weight:800;margin-bottom:6px;line-height:1.2}
+.hero-sub{font-size:13px;opacity:.9;margin-bottom:16px;line-height:1.5}
+.hero-btn{display:inline-block;background:rgba(255,255,255,.95);color:var(--slate);padding:10px 20px;border-radius:var(--radius-sm);font-weight:700;font-size:14px;cursor:pointer;border:none}
+.hero-btn:active{transform:scale(.97)}
+.score-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:12px}
+
+.weather-row{display:flex;gap:10px;padding:0 16px;overflow-x:auto;padding-bottom:4px}
+.weather-row::-webkit-scrollbar{display:none}
+.weather-chip{flex-shrink:0;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:12px 14px;text-align:center;min-width:80px}
+.weather-chip.today{border:2px solid var(--primary)}
+.weather-chip .wday{font-size:11px;font-weight:700;color:var(--gray)}
+.weather-chip .wicon{font-size:22px;margin:4px 0}
+.weather-chip .wtemp{font-size:14px;font-weight:800;color:var(--slate)}
+.weather-chip .wlow{font-size:11px;color:var(--muted)}
+.weather-chip .wrain{font-size:11px;color:var(--primary);font-weight:600;margin-top:2px}
+.weather-chip .walert{font-size:10px;color:var(--red);font-weight:700;margin-top:2px}
+
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.feat-card{border-radius:var(--radius);padding:18px 16px;cursor:pointer;transition:transform .15s}
+.feat-card:active{transform:scale(.97)}
+.feat-card .feat-icon{font-size:28px;margin-bottom:10px}
+.feat-card h3{font-size:15px;font-weight:800;margin-bottom:4px}
+.feat-card p{font-size:12px;line-height:1.5;opacity:.85}
+.feat-blue{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe;color:#1e3a8a}
+.feat-green{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;color:#14532d}
+.feat-red{background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1px solid #fecdd3;color:#881337;grid-column:1/-1}
+
+.tip-row{display:flex;gap:10px;padding:0 16px;overflow-x:auto;padding-bottom:4px}
+.tip-row::-webkit-scrollbar{display:none}
+.tip-card{flex-shrink:0;width:220px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.tip-card .tip-icon{font-size:24px;margin-bottom:8px}
+.tip-card h4{font-size:14px;font-weight:700;color:var(--slate);margin-bottom:4px}
+.tip-card p{font-size:12px;color:var(--gray);line-height:1.5}
+
+/* ── BEAT TAB ── */
+.alert-banner{margin:16px;border-radius:var(--radius);padding:16px 18px}
+.course-card{margin:0 16px 12px;border-radius:var(--radius);background:var(--white);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:box-shadow .2s}
+.course-card:active{box-shadow:var(--shadow)}
+.course-top{padding:16px 16px 12px}
+.course-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.course-name{font-size:16px;font-weight:800;color:var(--slate);line-height:1.3}
+.type-badge{flex-shrink:0;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.course-desc{font-size:13px;color:var(--gray);line-height:1.5;margin-bottom:10px}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;color:white}
+.course-meta{display:flex;gap:16px;font-size:12px;color:var(--gray);border-top:1px solid var(--border);padding-top:10px}
+.spots-list{background:var(--bg);padding:12px 16px;border-top:1px solid var(--border)}
+.spot-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.spot-row:last-child{border-bottom:none}
+.spot-name{font-size:13px;font-weight:700;color:var(--slate)}
+.spot-addr{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* ── FINDER TAB ── */
+.finder-tabs{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto}
+.finder-tabs::-webkit-scrollbar{display:none}
+.ftab{flex-shrink:0;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--gray);transition:all .2s}
+.ftab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.fac-list{padding:0 16px;margin-top:12px}
+.fac-row{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.fac-row:active{background:var(--bg)}
+.fac-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.fac-name{font-size:14px;font-weight:700;color:var(--slate);margin-bottom:2px}
+.fac-hours{font-size:12px;color:var(--gray)}
+.fac-addr{font-size:11px;color:var(--muted);margin-top:1px}
+.badge-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lang-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:#EFF6FF;color:#1D4ED8}
+.check-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;background:#FEF9C3;color:#854D0E}
+.ok-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;background:#F0FDF4;color:#166534}
+
+/* ── SOS TAB ── */
+.sos-emergency{margin:16px;background:var(--red);border-radius:var(--radius);padding:16px 20px;color:white;display:flex;gap:12px;align-items:center}
+.sos-emergency .big{font-size:28px}
+.sos-emergency h2{font-size:16px;font-weight:800;margin-bottom:2px}
+.sos-emergency p{font-size:12px;opacity:.85}
+.call-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.call-btn{border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;border:none;transition:transform .15s;text-decoration:none;display:block}
+.call-btn:active{transform:scale(.95)}
+.call-btn .call-num{font-size:18px;font-weight:800;margin-bottom:2px}
+.call-btn .call-sub{font-size:11px;opacity:.8}
+.situation-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.sit-card{border-radius:var(--radius);padding:16px;cursor:pointer}
+.sit-icon{font-size:24px;margin-bottom:8px}
+.sit-title{font-size:14px;font-weight:800;margin-bottom:4px}
+.sit-desc{font-size:12px;opacity:.75;margin-bottom:10px}
+.sit-steps{font-size:12px;list-style:none;display:flex;flex-direction:column;gap:4px}
+.sit-steps li::before{content:"→ ";opacity:.6}
+.center-list{padding:0 16px}
+.center-row{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.center-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.center-name{font-size:14px;font-weight:700;color:var(--slate)}
+.center-phone{font-size:13px;font-weight:600;margin-top:2px}
+.center-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.phrase-list{padding:0 16px}
+.phrase-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+.phrase-en{font-size:15px;font-weight:700;color:var(--slate);margin-bottom:6px}
+.phrase-ko{font-size:14px;color:var(--primary);font-weight:600}
+.phrase-rom{font-size:12px;color:var(--gray);margin-top:2px;font-style:italic}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--gray);transition:all .2s}
+.filter-chip.active{background:var(--slate);color:white;border-color:var(--slate)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--white);border-radius:28px 28px 0 0;padding:28px 24px;width:100%;max-width:430px;max-height:85dvh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px}
+.modal-title{font-size:20px;font-weight:800;color:var(--slate);margin-bottom:16px}
+.modal-close{position:absolute;right:20px;top:20px;font-size:22px;color:var(--muted);cursor:pointer}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--slate);color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── SCORE BAR ── */
+.score-bar-bg{background:rgba(255,255,255,.3);border-radius:999px;height:8px;margin-top:8px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:999px;background:rgba(255,255,255,.9);transition:width .6s ease}
+
+/* ── SPOTS TOGGLE ── */
+.spots-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--primary);font-weight:600;cursor:pointer;padding:8px 0 0;border:none;background:none}
+.spots-content{display:none}
+.spots-content.open{display:block}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HOME ══════════════════════════════════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h1>🇰🇷 SafeK</h1>
+        <p>Safe travel guide for Korea</p>
+      </div>
+      <div style="background:#EFF6FF;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer" onclick="showModal('profile-modal')">👤</div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div id="home-hero" class="home-hero rain">
+    <div class="hero-badge" id="hero-badge">🌧️ Heavy Rain Alert</div>
+    <div class="hero-title" id="hero-title">Stay Inside Today</div>
+    <div class="hero-sub" id="hero-sub">Heavy rain warning — carry umbrella, avoid low-lying areas</div>
+    <button class="hero-btn" onclick="switchTab('beat')">See Indoor Recommendations →</button>
+    <div class="score-pill">
+      <span>Weather Score:</span>
+      <span id="hero-score" style="font-weight:800">0/100</span>
+    </div>
+    <div class="score-bar-bg"><div class="score-bar-fill" id="hero-bar" style="width:0%"></div></div>
+  </div>
+
+  <!-- 7일 날씨 -->
+  <div class="section"><div class="section-title">📅 7-Day Forecast</div></div>
+  <div class="weather-row" id="weather-row"></div>
+
+  <!-- 기능 카드 -->
+  <div class="section"><div class="section-title">✨ Features</div></div>
+  <div class="feature-grid">
+    <div class="feat-card feat-blue" onclick="switchTab('beat')">
+      <div class="feat-icon">🌤️</div>
+      <h3>Beat the Heat & Rain</h3>
+      <p>Weather-smart course recommendations</p>
+    </div>
+    <div class="feat-card feat-green" onclick="switchTab('finder')">
+      <div class="feat-icon">🗺️</div>
+      <h3>Safe Convenience Finder</h3>
+      <p>Restrooms, info centers & 24H stores</p>
+    </div>
+    <div class="feat-card feat-red" onclick="switchTab('sos')">
+      <div class="feat-icon">🆘</div>
+      <h3>SOS & Trust Center</h3>
+      <p>1330 · 112 · 119 · Taxi QR · Emergency phrases</p>
+    </div>
+  </div>
+
+  <!-- 팁 -->
+  <div class="section"><div class="section-title">💡 Tips for Solo Travelers</div></div>
+  <div class="tip-row">
+    <div class="tip-card">
+      <div class="tip-icon">🚕</div>
+      <h4>Taxi Safety</h4>
+      <p>Use Kakao T app. Scan QR inside taxi to report issues. Avoid unmarked cars.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌡️</div>
+      <h4>Beat the Heat</h4>
+      <p>GS25, CU convenience stores are open 24H with full air conditioning.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📞</div>
+      <h4>Need Help?</h4>
+      <p>Call 1330 — English travel helpline, 24/7, free from any phone in Korea.</p>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ══ BEAT THE HEAT ══════════════════════════════════════════════ -->
+<div id="screen-beat" class="screen">
+  <div class="page-header">
+    <h1>🌤️ Beat the Heat & Rain</h1>
+    <p>Weather-smart courses for Seoul</p>
+  </div>
+
+  <div id="beat-alert"></div>
+
+  <!-- 필터 -->
+  <div class="filter-bar">
+    <div class="filter-chip active" data-filter="all" onclick="filterCourses(this)">All</div>
+    <div class="filter-chip" data-filter="outdoor" onclick="filterCourses(this)">🌿 Outdoor</div>
+    <div class="filter-chip" data-filter="indoor" onclick="filterCourses(this)">🏛️ Indoor</div>
+    <div class="filter-chip" data-filter="night" onclick="filterCourses(this)">🌙 Night</div>
+    <div class="filter-chip" data-filter="free" onclick="filterCourses(this,'tag')">Free</div>
+    <div class="filter-chip" data-filter="cafe" onclick="filterCourses(this,'tag')">Cafe</div>
+  </div>
+
+  <div id="courses-container" style="margin-top:12px;padding-bottom:8px"></div>
+</div>
+
+<!-- ══ SAFE FINDER ════════════════════════════════════════════════ -->
+<div id="screen-finder" class="screen">
+  <div class="page-header">
+    <h1>🗺️ Safe Convenience Finder</h1>
+    <p>Restrooms · Tourist Info · 24H Stores</p>
+  </div>
+
+  <div class="finder-tabs">
+    <div class="ftab active" onclick="switchFinder(this,'restroom')">🚻 Restrooms</div>
+    <div class="ftab" onclick="switchFinder(this,'tourist_info')">ℹ️ Tourist Info</div>
+    <div class="ftab" onclick="switchFinder(this,'convenience')">🏪 24H Stores</div>
+  </div>
+
+  <div class="fac-list" id="fac-list"></div>
+</div>
+
+<!-- ══ SOS CENTER ═════════════════════════════════════════════════ -->
+<div id="screen-sos" class="screen">
+  <div class="page-header">
+    <h1>🆘 SOS & Trust Center</h1>
+    <p>Emergency contacts & help guides</p>
+  </div>
+
+  <div class="sos-emergency">
+    <div class="big">🚨</div>
+    <div>
+      <h2>In immediate danger?</h2>
+      <p>Call 112 (Police) · 119 (Ambulance) — 24/7, free from any phone</p>
+    </div>
+  </div>
+
+  <div class="section"><div class="section-title">📞 Quick Call</div></div>
+  <div class="call-grid">
+    <a href="tel:1330" class="call-btn" style="background:#1D9E7518;border:2px solid #1D9E7544;color:#1D9E75">
+      <div class="call-num">1330</div>
+      <div class="call-sub">Travel Helpline EN·JP·ZH</div>
+    </a>
+    <a href="tel:112" class="call-btn" style="background:#185FA518;border:2px solid #185FA544;color:#185FA5">
+      <div class="call-num">112</div>
+      <div class="call-sub">Police Emergency</div>
+    </a>
+    <a href="tel:119" class="call-btn" style="background:#E11D4818;border:2px solid #E11D4844;color:#E11D48">
+      <div class="call-num">119</div>
+      <div class="call-sub">Ambulance / Fire</div>
+    </a>
+    <a href="tel:120" class="call-btn" style="background:#854F0B18;border:2px solid #854F0B44;color:#854F0B">
+      <div class="call-num">120</div>
+      <div class="call-sub">Dasan Call (Seoul)</div>
+    </a>
+  </div>
+
+  <div class="section"><div class="section-title">🗂️ What's your situation?</div></div>
+  <div class="situation-grid" id="sit-grid"></div>
+
+  <div class="section"><div class="section-title">📍 Nearest Help Centers</div></div>
+  <div class="center-list" id="center-list"></div>
+
+  <div class="section"><div class="section-title">💬 Useful Phrases</div></div>
+  <div class="phrase-list" id="phrase-list"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ══ BOTTOM NAV ════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+    <i class="fa-solid fa-house"></i><span>Home</span>
+  </div>
+  <div class="nav-item" id="nav-beat" onclick="switchTab('beat')">
+    <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+  </div>
+  <div class="nav-item" id="nav-finder" onclick="switchTab('finder')">
+    <i class="fa-solid fa-map-location-dot"></i><span>Finder</span>
+  </div>
+  <div class="nav-item" id="nav-sos" onclick="switchTab('sos')">
+    <i class="fa-solid fa-phone-volume"></i><span>SOS</span>
+  </div>
+</nav>
+
+<!-- SOS FAB -->
+<div class="sos-fab" onclick="switchTab('sos')"><i class="fa-solid fa-phone-volume"></i></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Profile Modal -->
+<div class="modal-bg" id="profile-modal" onclick="closeModal('profile-modal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="width:70px;height:70px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 10px">👩</div>
+      <div style="font-size:18px;font-weight:800;color:var(--slate)">Emily Carter</div>
+      <div style="font-size:13px;color:var(--gray)">Solo traveler · Seoul</div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:16px;display:flex;flex-direction:column;gap:2px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer">
+        <div style="display:flex;align-items:center;gap:12px;font-weight:600;color:var(--slate)"><i class="fa-solid fa-globe" style="color:var(--primary)"></i> Language</div>
+        <div style="color:var(--gray);font-size:14px">English <i class="fa-solid fa-chevron-right" style="font-size:11px"></i></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer">
+        <div style="display:flex;align-items:center;gap:12px;font-weight:600;color:var(--slate)"><i class="fa-solid fa-bookmark" style="color:var(--primary)"></i> Saved Courses</div>
+        <i class="fa-solid fa-chevron-right" style="color:var(--muted);font-size:11px"></i>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;cursor:pointer">
+        <div style="display:flex;align-items:center;gap:12px;font-weight:600;color:var(--slate)"><i class="fa-solid fa-bell" style="color:var(--primary)"></i> Notifications</div>
+        <div style="font-size:13px;color:var(--teal);font-weight:700">ON</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:16px">SafeK v0.1 · BEZ Lab · Seoul MVP</div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────
+const WEATHER = [
+  {day:"Today", date:"Apr 10", max:28,min:19,rain:75,wind:6.2,cond:"rainy",alert:"heavy_rain"},
+  {day:"Sat",   date:"Apr 11", max:24,min:17,rain:40,wind:3.1,cond:"cloudy",alert:null},
+  {day:"Sun",   date:"Apr 12", max:26,min:16,rain:10,wind:2.0,cond:"sunny",alert:null},
+  {day:"Mon",   date:"Apr 13", max:30,min:20,rain:5, wind:1.8,cond:"sunny",alert:"heat_wave"},
+  {day:"Tue",   date:"Apr 14", max:22,min:15,rain:55,wind:4.5,cond:"cloudy",alert:null},
+  {day:"Wed",   date:"Apr 15", max:20,min:13,rain:20,wind:3.0,cond:"cloudy",alert:null},
+  {day:"Thu",   date:"Apr 16", max:25,min:15,rain:8, wind:2.2,cond:"sunny",alert:null},
+];
+const COURSES = [
+  {id:"c1",name:"Gyeongbokgung & Bukchon",type:"outdoor",desc:"Grand royal palace + traditional hanok village. Perfect sunny morning walk.",dur:3,diff:"Easy",score_min:65,tags:["culture","history","photo"],toilet:true,info:true,
+   spots:[{name:"Gyeongbokgung Palace",addr:"161 Sajik-ro, Jongno-gu"},{name:"Bukchon Hanok Village",addr:"Gahoe-dong, Jongno-gu"}]},
+  {id:"c2",name:"Hongdae Street & Cafe Tour",type:"outdoor",desc:"Vibrant street art, indie cafes, K-beauty shops.",dur:2.5,diff:"Easy",score_min:60,tags:["cafe","K-beauty","shopping"],toilet:true,info:false,
+   spots:[{name:"Hongdae Playground",addr:"Wausan-ro, Mapo-gu"},{name:"Gyeongui Line Forest Park",addr:"Yeonnam-dong, Mapo-gu"}]},
+  {id:"c3",name:"Namsan Tower & Itaewon",type:"outdoor",desc:"Panoramic city views + international dining in Itaewon.",dur:4,diff:"Medium",score_min:70,tags:["nature","night","photo"],toilet:true,info:true,
+   spots:[{name:"N Seoul Tower",addr:"105 Namsangongwon-gil, Yongsan-gu"},{name:"Itaewon-ro",addr:"Yongsan-gu"}]},
+  {id:"c4",name:"National Museum of Korea",type:"indoor",desc:"World-class museum, 5,000 years of history. Free entry, great AC.",dur:2.5,diff:"Easy",score_min:0,tags:["culture","history","free"],toilet:true,info:true,
+   spots:[{name:"National Museum",addr:"137 Seobinggo-ro, Yongsan-gu"}]},
+  {id:"c5",name:"COEX Mall & Starfield Library",type:"indoor",desc:"Massive underground mall with iconic library. AC paradise.",dur:3,diff:"Easy",score_min:0,tags:["shopping","cafe","photo"],toilet:true,info:false,
+   spots:[{name:"COEX Mall",addr:"513 Yeongdong-daero, Gangnam-gu"},{name:"Starfield Library",addr:"COEX, Gangnam-gu"}]},
+  {id:"c6",name:"Lotte World & Jamsil",type:"indoor",desc:"Indoor theme park + aquarium. Perfect for rainy days.",dur:5,diff:"Easy",score_min:0,tags:["entertainment","culture"],toilet:true,info:true,
+   spots:[{name:"Lotte World Adventure",addr:"240 Olympic-ro, Songpa-gu"}]},
+  {id:"c7",name:"DDP — Dongdaemun Design Plaza",type:"indoor",desc:"Futuristic Zaha Hadid architecture. Exhibitions & fashion inside.",dur:2,diff:"Easy",score_min:0,tags:["culture","design","photo"],toilet:true,info:true,
+   spots:[{name:"DDP",addr:"281 Eulji-ro, Jung-gu"}]},
+  {id:"c8",name:"Han River Night Picnic",type:"night",desc:"Evening picnic along Han River. Grab snacks and enjoy city lights.",dur:2,diff:"Easy",score_min:55,tags:["night","nature","free"],toilet:true,info:false,
+   spots:[{name:"Yeouido Hangang Park",addr:"Yeouido-dong, Yeongdeungpo-gu"}]},
+];
+const FACILITIES = [
+  {name:"Gyeongbokgung Public Restroom",type:"restroom",addr:"161 Sajik-ro, Jongno-gu",hours:"09:00–18:00",verified:true,features:["♿","👶"],langs:[]},
+  {name:"Insadong Tourist Restroom",type:"restroom",addr:"Insadong-gil, Jongno-gu",hours:"Open 24H",verified:true,features:["♿"],langs:[]},
+  {name:"Hongdae Station Restroom",type:"restroom",addr:"Wausan-ro, Mapo-gu",hours:"05:30–24:00",verified:true,features:["♿","👶"],langs:[]},
+  {name:"Myeongdong Public Restroom",type:"restroom",addr:"Myeongdong-gil, Jung-gu",hours:"Open 24H",verified:true,features:[],langs:[]},
+  {name:"Gangnam Station Restroom",type:"restroom",addr:"Teheran-ro, Gangnam-gu",hours:"05:30–24:00",verified:true,features:["♿"],langs:[]},
+  {name:"Itaewon Park Restroom",type:"restroom",addr:"Itaewon-ro, Yongsan-gu",hours:"Open 24H",verified:false,features:[],langs:[]},
+  {name:"Jongno Tourist Information Center",type:"tourist_info",addr:"40 Cheonggyecheon-ro, Jung-gu",hours:"09:00–18:00",verified:true,features:[],langs:["EN","JP","ZH"]},
+  {name:"Myeongdong Tourist Info",type:"tourist_info",addr:"Myeongdong 2-ga, Jung-gu",hours:"09:00–21:00",verified:true,features:[],langs:["EN","JP","ZH","FR"]},
+  {name:"Hongdae Tourist Info Booth",type:"tourist_info",addr:"Hongik-ro, Mapo-gu",hours:"10:00–19:00",verified:true,features:[],langs:["EN","ZH"]},
+  {name:"Itaewon Tourist Info Center",type:"tourist_info",addr:"Itaewon-ro, Yongsan-gu",hours:"09:00–18:00",verified:true,features:[],langs:["EN","JP","ZH","AR"]},
+  {name:"GS25 Jongno Branch",type:"convenience",addr:"Jongno 3-ga, Jongno-gu",hours:"Open 24H",verified:true,features:["ATM"],langs:[]},
+  {name:"CU Myeongdong Central",type:"convenience",addr:"Myeongdong 8-gil, Jung-gu",hours:"Open 24H",verified:true,features:["ATM","Seating"],langs:[]},
+  {name:"7-Eleven Hongdae",type:"convenience",addr:"Wausan-ro, Mapo-gu",hours:"Open 24H",verified:true,features:["Seating"],langs:[]},
+  {name:"GS25 Itaewon",type:"convenience",addr:"Itaewon-daero, Yongsan-gu",hours:"Open 24H",verified:true,features:["ATM"],langs:[]},
+  {name:"Emart24 Gangnam",type:"convenience",addr:"Teheran-ro, Gangnam-gu",hours:"Open 24H",verified:false,features:[],langs:[]},
+];
+const SOS_CENTERS = [
+  {name:"KTO 1330 Travel Helpline",type:"tourist_info",phone:"1330",h24:true,dist:0.6},
+  {name:"Jongno Police Station",type:"police",phone:"02-2116-0112",h24:true,dist:0.9},
+  {name:"Seoul National University Hospital ER",type:"hospital",phone:"02-2072-2119",h24:true,dist:1.4},
+  {name:"Myeongdong Tourist Info (SOS)",type:"tourist_info",phone:"02-6474-1330",h24:false,dist:0.7},
+  {name:"Yongsan Police Station",type:"police",phone:"02-2199-0112",h24:true,dist:2.1},
+];
+const SITUATIONS = [
+  {icon:"🚕",title:"Taxi Problem",color:"#854F0B",desc:"Overcharge, refusal, or meter not used?",steps:["Scan QR code inside the taxi","Call 120 Dasan Call (multilingual)","Call 1330 for assistance"]},
+  {icon:"🏥",title:"Medical Emergency",color:"#E11D48",desc:"Injured, ill, or need urgent care?",steps:["Call 119 immediately (24/7)","Ask hotel staff to call for you","Nearest ER shown in centers list"]},
+  {icon:"🔍",title:"Lost / Missing Item",color:"#185FA5",desc:"Lost passport, phone, or wallet?",steps:["Call 1330 Helpline (EN/JP/ZH)","Visit nearest police or tourist info","For passport: contact your embassy"]},
+  {icon:"😰",title:"Feeling Unsafe",color:"#7F77DD",desc:"Being followed or in danger?",steps:["Move to a lit public area","Enter any convenience store","Call 112 or 1330 with location"]},
+];
+const PHRASES = [
+  {en:"I need help.",ko:"도움이 필요해요.",rom:"Doh-um-ee pil-yo-hae-yo."},
+  {en:"Please call the police.",ko:"경찰을 불러주세요.",rom:"Gyeong-chal-eul bul-leo-ju-se-yo."},
+  {en:"I am lost.",ko:"길을 잃었어요.",rom:"Gil-eul il-eo-sseo-yo."},
+  {en:"I need a doctor.",ko:"의사가 필요해요.",rom:"Eui-sa-ga pil-yo-hae-yo."},
+  {en:"Please call 1330.",ko:"1330에 전화해 주세요.",rom:"Il-sam-sam-gong-e jeon-hwa-hae ju-se-yo."},
+];
+const TAG_COLORS={culture:"#185FA5",history:"#534AB7",cafe:"#854F0B","K-beauty":"#993556",shopping:"#3B6D11",nature:"#1D9E75",night:"#2C2C2A",photo:"#993C1D",free:"#0F6E56",entertainment:"#534AB7",design:"#7F77DD"};
+const TYPE_ICONS={police:"🚔",hospital:"🏥",tourist_info:"ℹ️"};
+const TYPE_COLORS={police:"#185FA5",hospital:"#E11D48",tourist_info:"#1D9E75"};
+const FAC_ICONS={restroom:"🚻",tourist_info:"ℹ️",convenience:"🏪"};
+const FAC_COLORS={restroom:"#185FA5",tourist_info:"#1D9E75",convenience:"#854F0B"};
+
+// ── UTILS ──────────────────────────────────────────────────────
+function calcScore(w){
+  if(w.alert==="heavy_rain"||w.alert==="typhoon"||w.alert==="heat_wave") return 0;
+  return Math.max(0,Math.min(100,Math.round(100-(w.rain*0.5)-(w.wind*2))));
+}
+function scoreLabel(s){
+  if(s>=70) return {label:"Great outdoor day",emoji:"☀️",color:"#1D9E75"};
+  if(s>=40) return {label:"Mixed — indoor options ready",emoji:"⛅",color:"#BA7517"};
+  return {label:"Stay inside today",emoji:"🌧️",color:"#993556"};
+}
+const COND_ICONS={sunny:"☀️",cloudy:"⛅",rainy:"🌧️",storm:"⛈️"};
+const ALERT_INFO={
+  heat_wave:{label:"🌡️ Heat Wave Alert",color:"#E11D48",sub:"Extreme heat — stay hydrated, avoid direct sun",heroClass:"heat"},
+  heavy_rain:{label:"🌧️ Heavy Rain Alert",color:"#185FA5",sub:"Heavy rain warning — carry umbrella, avoid low-lying areas",heroClass:"rain"},
+  typhoon:{label:"🌀 Typhoon Warning",color:"#7F77DD",sub:"Typhoon approaching — stay indoors if possible",heroClass:"rain"},
+};
+
+// ── INIT HOME ────────────────────────────────────────────────
+function initHome(){
+  const today=WEATHER[0], score=calcScore(today), sl=scoreLabel(score);
+  const hero=document.getElementById('home-hero');
+  const alertInfo=ALERT_INFO[today.alert];
+  if(alertInfo){
+    hero.className='home-hero '+alertInfo.heroClass;
+    document.getElementById('hero-badge').textContent=alertInfo.label;
+    document.getElementById('hero-sub').textContent=alertInfo.sub;
+  } else {
+    hero.className='home-hero '+today.cond;
+    document.getElementById('hero-badge').textContent=sl.emoji+' Seoul Today';
+    document.getElementById('hero-sub').textContent=sl.label;
+  }
+  document.getElementById('hero-title').textContent=today.max+'° / '+today.min+'° · Rain '+today.rain+'%';
+  document.getElementById('hero-score').textContent=score+'/100';
+  document.getElementById('hero-bar').style.width=score+'%';
+
+  const row=document.getElementById('weather-row');
+  row.innerHTML=WEATHER.map((w,i)=>{
+    const s=calcScore(w);
+    const sl=scoreLabel(s);
+    const ai=ALERT_INFO[w.alert];
+    return `<div class="weather-chip ${i===0?'today':''}">
+      <div class="wday">${w.day}</div>
+      <div class="wicon">${COND_ICONS[w.cond]||'🌤️'}</div>
+      <div class="wtemp">${w.max}°</div>
+      <div class="wlow">${w.min}°</div>
+      <div class="wrain">💧 ${w.rain}%</div>
+      ${ai?`<div class="walert">⚠ Alert</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── INIT BEAT ────────────────────────────────────────────────
+let currentFilter='all', currentFilterType='type';
+function initBeat(){
+  const today=WEATHER[0], score=calcScore(today);
+  const alertEl=document.getElementById('beat-alert');
+  const ai=ALERT_INFO[today.alert];
+  if(ai){
+    alertEl.innerHTML=`<div class="alert-banner" style="background:${ai.color}18;border-left:5px solid ${ai.color};margin:16px 16px 0">
+      <b style="color:${ai.color};font-size:15px">${ai.label}</b>
+      <span style="color:#475569;font-size:13px;margin-left:8px">${ai.sub}</span>
+    </div>`;
+  } else alertEl.innerHTML='';
+  renderCourses(score);
+}
+function filterCourses(el,filterType='type'){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter=el.dataset.filter;
+  currentFilterType=filterType;
+  renderCourses(calcScore(WEATHER[0]));
+}
+function renderCourses(score){
+  const container=document.getElementById('courses-container');
+  let courses=COURSES.filter(c=>{
+    if(score<40 && c.type==='outdoor') return false;
+    if(currentFilter==='all') return true;
+    if(currentFilterType==='tag') return c.tags.includes(currentFilter);
+    return c.type===currentFilter;
+  }).filter(c=>c.type!=='outdoor'||c.score_min<=score);
+
+  if(!courses.length){
+    container.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--gray)"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-weight:700;font-size:16px;margin-bottom:6px">No courses found</div><div style="font-size:13px">Try adjusting the filter above</div></div>';
+    return;
+  }
+  if(score<40) container.innerHTML='<div style="margin:12px 16px 0;background:#EFF6FF;border-radius:12px;padding:10px 14px;font-size:13px;color:#1D4ED8;font-weight:600;">🌧️ Outdoor courses hidden — showing indoor only</div>';
+  else container.innerHTML='';
+
+  courses.forEach(c=>{
+    const tc={outdoor:"#1D9E75",indoor:"#185FA5",night:"#534AB7"}[c.type]||"#64748B";
+    const tl={outdoor:"🌿 Outdoor",indoor:"🏛️ Indoor",night:"🌙 Night"}[c.type]||c.type;
+    const tags=c.tags.map(t=>`<span class="tag" style="background:${TAG_COLORS[t]||'#64748B'}">${t}</span>`).join('');
+    const icons=[c.toilet?'🚻':null,c.info?'ℹ️':null].filter(Boolean).join('  ');
+    const spots=c.spots.map(s=>`<div class="spot-row"><div><div class="spot-name">📍 ${s.name}</div><div class="spot-addr">${s.addr}</div></div></div>`).join('');
+    const card=document.createElement('div');
+    card.className='course-card';
+    card.innerHTML=`
+      <div class="course-top">
+        <div class="course-head">
+          <div class="course-name">${c.name}</div>
+          <div class="type-badge" style="background:${tc}18;color:${tc}">${tl}</div>
+        </div>
+        <div class="course-desc">${c.desc}</div>
+        <div class="tag-wrap">${tags}</div>
+        <div class="course-meta">
+          <span>⏱ ${c.dur}h</span><span>🎯 ${c.diff}</span><span>${icons}</span>
+        </div>
+        <button class="spots-toggle" onclick="toggleSpots(this)">
+          <i class="fa-solid fa-chevron-down" style="font-size:11px"></i> ${c.spots.length} stop(s)
+        </button>
+      </div>
+      <div class="spots-content spots-list">${spots}</div>`;
+    container.appendChild(card);
+  });
+}
+function toggleSpots(btn){
+  const content=btn.nextElementSibling;
+  content.classList.toggle('open');
+  btn.querySelector('i').style.transform=content.classList.contains('open')?'rotate(180deg)':'';
+}
+
+// ── INIT FINDER ──────────────────────────────────────────────
+let currentFacType='restroom';
+function switchFinder(el,type){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentFacType=type;
+  renderFacilities(type);
+}
+function renderFacilities(type){
+  const list=document.getElementById('fac-list');
+  const items=FACILITIES.filter(f=>f.type===type);
+  const icon=FAC_ICONS[type], color=FAC_COLORS[type];
+  list.innerHTML=`<div style="font-size:13px;color:var(--gray);margin:8px 0 4px;font-weight:600">${items.length} locations found</div>`;
+  items.forEach(f=>{
+    const langs=f.langs.map(l=>`<span class="lang-badge">${l}</span>`).join('');
+    const badge=f.verified?`<span class="ok-badge">✓ Verified</span>`:`<span class="check-badge">⚠ Check availability</span>`;
+    const feats=f.features.map(ft=>`<span class="lang-badge" style="background:#F1F5F9;color:#475569">${ft}</span>`).join('');
+    const row=document.createElement('div');
+    row.className='fac-row';
+    row.innerHTML=`
+      <div class="fac-icon" style="background:${color}18">${icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="fac-name">${f.name}</div>
+        <div class="fac-hours">🕐 ${f.hours}</div>
+        <div class="fac-addr">${f.addr}</div>
+        <div class="badge-row">${badge}${langs}${feats}</div>
+      </div>
+      <i class="fa-solid fa-chevron-right" style="color:var(--muted);font-size:12px"></i>`;
+    list.appendChild(row);
+  });
+}
+
+// ── INIT SOS ─────────────────────────────────────────────────
+function initSOS(){
+  // Situations
+  const grid=document.getElementById('sit-grid');
+  grid.innerHTML=SITUATIONS.map(s=>{
+    const steps=s.steps.map(st=>`<li>${st}</li>`).join('');
+    return `<div class="sit-card" style="background:${s.color}0D;border:1px solid ${s.color}33">
+      <div class="sit-icon">${s.icon}</div>
+      <div class="sit-title" style="color:${s.color}">${s.title}</div>
+      <div class="sit-desc">${s.desc}</div>
+      <ul class="sit-steps">${steps}</ul>
+    </div>`;
+  }).join('');
+
+  // Centers
+  const cl=document.getElementById('center-list');
+  cl.innerHTML=SOS_CENTERS.map(c=>{
+    const color=TYPE_COLORS[c.type]||'#64748B';
+    const icon=TYPE_ICONS[c.type]||'📍';
+    return `<div class="center-row">
+      <div class="center-icon" style="background:${color}18">${icon}</div>
+      <div>
+        <div class="center-name">${c.name}</div>
+        <div class="center-phone" style="color:${color}">📞 ${c.phone}</div>
+        <div class="center-meta">${c.h24?'🟢 Open 24H':'🔴 Check hours'} · ${c.dist} km away</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Phrases
+  const pl=document.getElementById('phrase-list');
+  pl.innerHTML=PHRASES.map(p=>`
+    <div class="phrase-card" onclick="showToast('Phrase copied!')">
+      <div class="phrase-en">🗣️ "${p.en}"</div>
+      <div class="phrase-ko">${p.ko}</div>
+      <div class="phrase-rom">${p.rom}</div>
+    </div>`).join('');
+}
+
+// ── NAV ──────────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('nav-'+tab).classList.add('active');
+  if(tab==='beat') initBeat();
+  if(tab==='finder') renderFacilities(currentFacType);
+  if(tab==='sos') initSOS();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function showModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────
+initHome();
+</script>
+</body>
+</html>
